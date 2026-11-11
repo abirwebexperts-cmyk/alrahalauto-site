@@ -63,7 +63,7 @@
       lines.push('', `Sent from ${location.href}`);
       const url = `https://wa.me/${WA}?text=${encodeURIComponent(lines.join('\n'))}`;
       window.open(url, '_blank', 'noopener');
-      window.reportWhatsAppConversion && window.reportWhatsAppConversion(); window.reportB1WhatsAppConversion && window.reportB1WhatsAppConversion();
+      window.reportWhatsAppConversion && window.reportWhatsAppConversion(); window.reportB1WhatsAppConversion && window.reportB1WhatsAppConversion(); window.reportWhatsAppGA4 && window.reportWhatsAppGA4(url);
       form.querySelector('[data-sent]')?.removeAttribute('hidden');
     });
   });
@@ -159,7 +159,7 @@
     form.addEventListener('submit', e => {
       e.preventDefault(); if (!validate(2)) return;
       window.open(`https://wa.me/${WA}?text=${encodeURIComponent(buildLines().join('\n'))}`, '_blank', 'noopener');
-      window.reportWhatsAppConversion && window.reportWhatsAppConversion(); window.reportB1WhatsAppConversion && window.reportB1WhatsAppConversion();
+      window.reportWhatsAppConversion && window.reportWhatsAppConversion(); window.reportB1WhatsAppConversion && window.reportB1WhatsAppConversion(); window.reportWhatsAppGA4 && window.reportWhatsAppGA4(`https://wa.me/${WA}`);
       closeDlg();
     });
     // pre-select service from page context
@@ -220,6 +220,30 @@
       }
     }, { passive: true, capture: true });
   }
+
+  /* Google Analytics 4 events: whatsapp_click and phone_call_click.
+     Separate from the Google Ads conversions above (which are unchanged) and addressed to GA4 only
+     via send_to, so they are never sent to the Google Ads tag. One event per genuine action:
+     - phone_call_click: any tel: link
+     - whatsapp_click: when WhatsApp actually opens (direct WhatsApp links, booking-form send, enquiry-form send);
+       buttons that only open the booking form are not counted, same rule as the Ads conversion. */
+  (() => {
+    const ga4 = document.documentElement.dataset.ga4;
+    if (!ga4) return;
+    const send = (name, url) => {
+      if (typeof window.gtag === 'function') window.gtag('event', name, { link_url: url || '', page_path: location.pathname, send_to: ga4 });
+    };
+    window.reportWhatsAppGA4 = url => send('whatsapp_click', url);
+    document.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      const href = (a.getAttribute('href') || '').trim();
+      const h = href.toLowerCase();
+      if (h.indexOf('tel:') === 0) { send('phone_call_click', href); return; }
+      if (a.matches('[data-bk-open]')) return; // opens the booking form, not WhatsApp
+      if (h.indexOf('wa.me/') > -1 || h.indexOf('api.whatsapp.com/') > -1 || h.indexOf('web.whatsapp.com/') > -1) window.reportWhatsAppGA4(a.href);
+    }, { passive: true, capture: true });
+  })();
 
   /* Branch 1 Google Ads conversions ("B1 – WhatsApp Click", "B1 – Click to Call").
      Labels are only printed on <html> of /branch-1/, and the path is checked again here,
