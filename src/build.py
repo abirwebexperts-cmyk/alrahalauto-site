@@ -24,7 +24,7 @@ CFG = dict(
   hours_lines=[("Saturday – Thursday","8:00 AM – 1:00 PM"),("Break","1:00 PM – 4:00 PM"),("Reopen","4:00 PM – 9:00 PM"),("Friday","Closed")],
   experience="25+", ga_id="AW-18439899260",      # Google Ads / gtag.js tag ID, blank = off
   ga4_id="G-77CJKRX9JP",                          # Google Analytics 4 measurement ID (shares the same gtag.js), blank = off
-  ads_call_conversion="AW-18439899260/_2f_CLOztfkcEPyQ6thE",  # Click-to-call conversion send_to, blank = off
+  ads_call_conversion="AW-18439899260/2b7pCJ7skrEdEPyQ6thE",  # Click-to-call conversion send_to, blank = off
   ads_whatsapp_conversion="AW-18439899260/3-yCCJzV_IEdEPyQ6thE",  # WhatsApp-click conversion send_to, blank = off
   # --- Branch 1 Google Ads conversions: fire ONLY on /branch-1/. Paste values from Google Ads account 752-155-4668.
   ads_b1_tag="",                  # Google tag ID of account 752-155-4668 (e.g. AW-123456789). Leave blank if it is AW-18439899260
