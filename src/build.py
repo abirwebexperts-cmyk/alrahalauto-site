@@ -149,7 +149,7 @@ def booking_dialog():
     svc_groups = [("Servicing & diagnostics",["Periodic Service & Oil Change","Computer Diagnostics","Pre-Purchase Inspection","Battery Replacement"]),
                   ("Engine & drivetrain",["Engine Repair & Rebuild","Timing Chain Replacement","Turbocharger Repair","Gearbox & Transmission","Transfer Case & Differentials","Engine & Gearbox Mounts","Oil Leak Repair","Fuel System & Injectors","Cooling System & Overheating","Exhaust & DPF Cleaning"]),
                   ("Chassis & comfort",["Air Suspension Repair","Brake Service & Repair","Steering & Rack Repair","Wheel Alignment & Tyres","Air Conditioning Service","Electrical & Wiring Repair","Infotainment & Electronics"]),
-                  ("Body & appearance",["Body Repair & Paint","Detailing & Ceramic Coating","Off-Road Preparation"]),
+                  ("Body & appearance",["Body Repair & Paint","Detailing & Ceramic Coating"]),
                   ("Not sure",["I'm not sure — please advise"])]
     svc_opts = "".join(f'<optgroup label="{e(g)}">'+"".join(f'<option>{e(x)}</option>' for x in xs)+'</optgroup>' for g,xs in svc_groups)
     slots = "".join(f'<label class="bk-chip bk-chip--slot"><input type="radio" name="Time" value="{t}"><span>{t}</span></label>' for t in ["8:00 AM","9:00 AM","10:00 AM","11:00 AM","12:00 PM","4:00 PM","5:00 PM","6:00 PM","7:00 PM","8:00 PM"])
@@ -832,6 +832,7 @@ Redirect 301 /blog/range-rover-service-cost-dubai/ /blog/range-rover-service-cos
 RedirectMatch 301 ^/models/discovery-sport/?$ /models/
 RedirectMatch 301 ^/services/([^/]+)/discovery-sport/?$ /services/$1/
 RedirectMatch 301 ^/locations/([^/]+)/[^/]*discovery-sport[^/]*/?$ /locations/$1/
+RedirectMatch 301 ^/services/off-road-preparation(/.*)?$ /services/
 Options -Indexes
 DirectoryIndex index.html
 

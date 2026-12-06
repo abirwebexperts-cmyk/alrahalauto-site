@@ -7,6 +7,7 @@ Redirect 301 /blog/range-rover-service-cost-dubai/ /blog/range-rover-service-cos
 RedirectMatch 301 ^/models/discovery-sport/?$ /models/
 RedirectMatch 301 ^/services/([^/]+)/discovery-sport/?$ /services/$1/
 RedirectMatch 301 ^/locations/([^/]+)/[^/]*discovery-sport[^/]*/?$ /locations/$1/
+RedirectMatch 301 ^/services/off-road-preparation(/.*)?$ /services/
 Options -Indexes
 DirectoryIndex index.html
 

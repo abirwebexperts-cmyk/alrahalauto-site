@@ -15,8 +15,8 @@ Format: JPG (quality 80) or WebP renamed to .jpg is fine. Keep each file under 4
 
 ## Service images (1600 × 1200, landscape) — one per service
 assets/img/services/&lt;slug&gt;.jpg — the slug is the service URL:
-range-rover-engine-repair, range-rover-gearbox-repair, air-suspension-repair, brake-service, periodic-service, diagnostics, ac-repair, electrical-repair, cooling-system-repair, turbo-repair, steering-repair, wheel-alignment-tyres, battery-replacement, transfer-case-differential, exhaust-dpf-repair, infotainment-repair, pre-purchase-inspection, timing-chain-replacement, engine-mount-replacement, oil-leak-repair, fuel-system-repair, body-repair-paint, detailing-ceramic-coating, off-road-preparation
-(24 files, e.g. assets/img/services/air-suspension-repair.jpg)
+range-rover-engine-repair, range-rover-gearbox-repair, air-suspension-repair, brake-service, periodic-service, diagnostics, ac-repair, electrical-repair, cooling-system-repair, turbo-repair, steering-repair, wheel-alignment-tyres, battery-replacement, transfer-case-differential, exhaust-dpf-repair, infotainment-repair, pre-purchase-inspection, timing-chain-replacement, engine-mount-replacement, oil-leak-repair, fuel-system-repair, body-repair-paint, detailing-ceramic-coating
+(23 files, e.g. assets/img/services/air-suspension-repair.jpg)
 
 ## Model images (1200 × 1500, portrait) — two per model
 assets/img/models/&lt;slug&gt;.jpg (card + hero) and assets/img/models/&lt;slug&gt;-detail.jpg (workshop photo on model page):

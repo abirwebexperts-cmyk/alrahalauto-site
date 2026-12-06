@@ -253,16 +253,5 @@ SERVICES = [
   signs=["Swirl marks and dull paint","Faded or cracked leather","Water spots that will not wash off","Preparing a vehicle for sale","Newly purchased vehicle you want to protect"],
   faqs=[("How long does a ceramic coating last?","Our professional coatings are warranted for three to five years with correct maintenance."),
         ("Is ceramic coating worth it in the UAE?","Yes. It protects against UV fade, sand etching and water spots, and makes washing far easier."),
-        ("Can worn leather be repaired?","In most cases yes. Bolster wear, cracks and colour fading can be restored without replacing the panel.")]),
-
- dict(slug="off-road-preparation", name="Off-Road Preparation", icon="terrain", featured=False,
-  short="Desert and overland preparation: underbody protection, recovery points, tyres, cooling upgrades and Terrain Response checks.",
-  intro=[
-   "A Land Rover is built to leave the road, and the UAE's dunes and wadis are where it comes alive. Before a desert trip your vehicle needs its cooling system, air suspension, differentials and Terrain Response system checked, and ideally some protection for the vulnerable underbody components.",
-   "We prepare vehicles for everything from a weekend dune drive to a full overland expedition: sump and transfer case guards, rated recovery points, all-terrain tyres, snorkels, roof racks and auxiliary lighting, all fitted without compromising the vehicle's electronics or warranty."],
-  includes=["Pre-trip mechanical and cooling system check","Underbody protection plates","Rated recovery points and winch fitting","All-terrain tyre supply and fitting","Snorkel, roof rack and lighting installation","Post-trip sand removal and inspection"],
-  signs=["Planning a desert or overland trip","Terrain Response fault after off-roading","Sand ingress in brakes or cooling","Damaged undertray or exhaust","Want to upgrade for regular off-road use"],
-  faqs=[("Is my Range Rover suitable for desert driving?","Yes. Every Range Rover and Land Rover is highly capable off-road when properly prepared and driven with the correct tyre pressures."),
-        ("What should I check after a desert trip?","Brakes, cooling system, air filters and underbody for sand. We offer a post-trip inspection package."),
-        ("Do modifications affect my warranty?","We fit accessories that do not interfere with the vehicle's electronics and advise on warranty implications before fitting.")]),
+        ("Can worn leather be repaired?","In most cases yes. Bolster wear, cracks and colour fading can be restored without replacing the panel.")])
 ]
