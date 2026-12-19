@@ -15,7 +15,7 @@ CFG = dict(
   tagline="Range Rover & Land Rover Specialists",
   url="https://www.alrahalauto.ae",           # <-- your live domain, no trailing slash
   phone="055 747 9292", phone_intl="971557479292",
-  email="alrahal8881@gmail.com",
+  email="info@alrahalauto.ae",
   city="Sharjah", country="United Arab Emirates",
   address="Jabel Tarek Street, opposite Sharjah Cricket Stadium",
   map_embed="https://www.google.com/maps?q=Al+Rahal+Auto+Maintenance+Workshop+Jabel+Tarek+Street+Sharjah&output=embed",
