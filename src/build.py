@@ -55,6 +55,8 @@ def I(name, cls=""):
     p = ICONS[name]
     return f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{p}</svg>'
 ICONS = {
+ "pause": '<path stroke-width="3" d="M8 5v14M16 5v14"/>',
+ "play": '<path fill="currentColor" stroke="none" d="M6 4v16l13-8z"/>',
  "wa": '<path fill="currentColor" stroke="none" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2m.01 1.67c4.55 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24-1.48 0-2.93-.39-4.19-1.15l-.3-.17-3.12.82.83-3.04-.2-.32a8.2 8.2 0 0 1-1.26-4.38c.01-4.54 3.7-8.24 8.24-8.24M8.53 7.33c-.16 0-.43.06-.66.31-.22.25-.87.86-.87 2.07 0 1.22.89 2.39 1 2.56.14.17 1.76 2.67 4.25 3.73.59.27 1.05.42 1.41.53.59.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.16-.48-.27-.25-.14-1.47-.74-1.69-.82-.23-.08-.37-.12-.56.12-.16.25-.64.81-.78.97-.15.17-.29.19-.53.07-.26-.13-1.06-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.12-.24-.01-.39.11-.5.11-.11.27-.29.37-.44.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.11-.56-1.35-.77-1.84-.2-.48-.4-.42-.56-.43-.14 0-.3-.01-.47-.01"/>',
  "phone": '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2"/>',
  "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -905,6 +907,7 @@ Header unset X-Powered-By
 BRANCH_URL = "/branch-1/"
 BRANCH_NAME = "Al Rahal Auto Maintenance - Branch 1"
 BRANCH_HERO_IMG = "/assets/img/branch/branch-1-hero.jpg"          # upload your Branch 1 photo here (1920x1080)
+BRANCH_HERO_FRONT = "/assets/img/branch/branch-1-frontage.jpg"
 BRANCH_HERO_FALLBACK = "/assets/brand/hero-home-1400.07ec78f3.jpg"   # workshop photo used until then
 BRANCH_MAKES = [
  # (anchor, title, icon, image file, brands for booking, popular models line, common work)
@@ -1015,7 +1018,15 @@ def _build_branch_page():
     faq_html, faq_schema = faq_block(BRANCH_FAQS, "Branch 1: questions owners ask")
     body = f'''<span hidden data-page-branch="Branch 1"></span>
 <section class="hero">
- <div class="hero__media"><img src="{BRANCH_HERO_IMG}" onerror="this.onerror=null;this.src='{BRANCH_HERO_FALLBACK}'" alt="Al Rahal Auto Maintenance Branch 1 workshop on Jabel Tarek Street, Sharjah" width="1920" height="1080" loading="eager" fetchpriority="high" decoding="async"></div>
+ <div class="hero__media br-photos">
+  <img src="{BRANCH_HERO_IMG}" onerror="this.onerror=null;this.src='{BRANCH_HERO_FALLBACK}'" alt="Al Rahal Auto Maintenance Branch 1 workshop on Jabel Tarek Street, Sharjah" width="1920" height="1080" loading="eager" fetchpriority="high" decoding="async">
+  <img class="br-photos__front" src="{BRANCH_HERO_FRONT}" alt="" width="1920" height="1080" fetchpriority="low" decoding="async" hidden>
+ </div>
+ <div class="br-photo-controls" role="group" aria-label="Branch 1 workshop photos" hidden>
+  <button type="button" class="br-photo-toggle" aria-label="Pause photo rotation">{I("pause","br-pause")}{I("play","br-play")}</button>
+  <button type="button" data-photo="side" aria-label="Show angled workshop view" aria-pressed="true"></button>
+  <button type="button" data-photo="front" aria-label="Show front workshop view" aria-pressed="false"></button>
+ </div>
  <div class="wrap hero__inner">
   <p class="hero__eyebrow"><span class="hero__rule"></span>Al Rahal Auto Maintenance – Branch 1<span class="hero__dot"></span>Now open in {e(CFG['city'])}</p>
   <h1 class="hero__title">German, European <br>&amp; American cars, <br><em>serviced properly.</em></h1>
@@ -1101,7 +1112,9 @@ def _build_branch_page():
     page("branch-1/", "Mercedes, BMW, Porsche & American Car Garage | Al Rahal Sharjah",
          "Al Rahal Branch 1, Sharjah: Mercedes-Benz, BMW, Audi, Porsche, VW, Tahoe, Yukon and Escalade specialists. Dealer-level diagnostics, fixed price on WhatsApp.",
          body, BRANCH_URL, schema=[branch_schema, faq_schema], image="assets/brand/hero-home-1871.07ec78f3.jpg",
-         html_attrs=b1_html_attrs(), head_extra=b1_head_extra(),
+         html_attrs=b1_html_attrs(), head_extra=b1_head_extra() + f'''
+<link rel="stylesheet" href="/assets/css/branch-hero.css?v={ASSET_VER}">
+<script src="/assets/js/branch-hero.js?v={ASSET_VER}" defer></script>''',
          breadcrumbs=[("Home","/"),("Branch 1",BRANCH_URL)])
 
 
