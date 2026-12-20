@@ -16,6 +16,7 @@ CFG = dict(
   url="https://www.alrahalauto.ae",           # <-- your live domain, no trailing slash
   phone="055 747 9292", phone_intl="971557479292",
   email="info@alrahalauto.ae",
+  branch1_whatsapp="alrahalauto_branch1",   # WhatsApp username for Branch 1 (wa.me/<username>), used on /branch-1/ only
   city="Sharjah", country="United Arab Emirates",
   address="Jabel Tarek Street, opposite Sharjah Cricket Stadium",
   map_embed="https://www.google.com/maps?q=Al+Rahal+Auto+Maintenance+Workshop+Jabel+Tarek+Street+Sharjah&output=embed",
@@ -33,6 +34,9 @@ CFG = dict(
   instagram="https://www.instagram.com/alrahalauto.ae/",
 )
 WA = f"https://wa.me/{CFG['phone_intl']}"
+# Per-page WhatsApp target + footer location; /branch-1/ switches these while it is built
+PAGE_CTX_DEFAULT = dict(wa_id=CFG['phone_intl'], wa_label=CFG['phone'], visit_title="Visit the workshop", visit_name="")
+PAGE_CTX = dict(PAGE_CTX_DEFAULT)
 OUT = os.path.join(os.path.dirname(__file__), "..", "dist")
 TODAY = datetime.date.today().isoformat()
 BUILD_STAMP = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
@@ -42,7 +46,7 @@ SITEMAP = []
 def e(s): return html.escape(str(s), quote=True)
 def wa(msg): 
     from urllib.parse import quote
-    return f"{WA}?text={quote(msg)}"
+    return f"https://wa.me/{PAGE_CTX['wa_id']}?text={quote(msg)}"
 
 # ------------------------------------------------------------------ ICONS (inline SVG, stroke-based, 24px grid)
 def I(name, cls=""):
@@ -119,7 +123,7 @@ def header(current):
     <span class="hours__slot">8:00 AM – 1:00 PM</span><span class="hours__amp">&amp;</span><span class="hours__slot">4:00 PM – 9:00 PM</span>
     <span class="hours__closed">Friday closed</span>
   </div>
-  <a data-bk-open href="{wa("Hello Al Rahal, I would like to book a service.")}" target="_blank" rel="noopener">{I("wa")} <span>WhatsApp</span> {CFG['phone']}</a>
+  <a data-bk-open href="{wa("Hello Al Rahal, I would like to book a service.")}" target="_blank" rel="noopener">{I("wa")} <span>WhatsApp</span> {PAGE_CTX['wa_label']}</a>
 </div></div>
 <header class="header"><div class="wrap">
   {LOGO}
@@ -223,7 +227,7 @@ def footer():
     <p class="ft__tag">Independent Range Rover &amp; Land Rover specialists in {e(CFG['city'])}. More than 25 years of experience, dealer-level diagnostics and genuine parts, without dealer pricing.</p>
     <span class="hours__status" data-hours-status><i></i><b>Checking hours…</b></span>
     <div class="ft__contact">
-     <a data-bk-open href="{wa("Hello Al Rahal, I would like to book a service.")}" target="_blank" rel="noopener" class="ft__contact-row">{I("wa")}<span><small>WhatsApp</small>{e(CFG['phone'])}</span></a>
+     <a data-bk-open href="{wa("Hello Al Rahal, I would like to book a service.")}" target="_blank" rel="noopener" class="ft__contact-row">{I("wa")}<span><small>WhatsApp</small>{e(PAGE_CTX['wa_label'])}</span></a>
      <a href="mailto:{CFG['email']}" class="ft__contact-row">{I("mail")}<span><small>Email</small>{CFG['email']}</span></a>
     </div>
    </div>
@@ -231,8 +235,8 @@ def footer():
    <nav class="ft__col" aria-label="Models and brands"><h4>Models</h4><ul role="list">{mdl}</ul><h4 class="ft__h4-gap">Also serviced</h4><ul role="list" class="ft__inline">{brd}</ul></nav>
    <nav class="ft__col" aria-label="Areas we serve"><h4>Areas we serve</h4><ul role="list" class="ft__inline">{"".join(f'<li><a href="/locations/{a["slug"]}/">{e(a["name"])}</a></li>' for a in AREAS if a.get("hub") or a["slug"] in ("dubai-marina","downtown-dubai","business-bay","jumeirah","al-barsha","dubai-silicon-oasis","dubai-investment-park","dubai-south","umm-al-quwain","ras-al-khaimah","fujairah","al-ain"))}<li><a href="/locations/">All areas</a></li></ul></nav>
    <div class="ft__col ft__visit">
-    <h4>Visit the workshop</h4>
-    <address class="ft__addr">{I("pin")}<span>{e(CFG['address'])},<br>{e(CFG['city'])}, {e(CFG['country'])}</span></address>
+    <h4>{e(PAGE_CTX['visit_title'])}</h4>
+    <address class="ft__addr">{I("pin")}<span>{(e(PAGE_CTX['visit_name'])+",<br>") if PAGE_CTX['visit_name'] else ""}{e(CFG['address'])},<br>{e(CFG['city'])}, {e(CFG['country'])}</span></address>
     <a class="btn btn--ghost btn--sm" href="{maps}" target="_blank" rel="noopener">Get directions {I("arrow")}</a>
     <h4 class="ft__h4-gap">Opening hours</h4>
     <div class="ft-hours">{hrs}</div>
@@ -305,7 +309,7 @@ def page(path, title, desc, body, current="/", schema=None, image="assets/brand/
     ga = f'<script async src="https://www.googletagmanager.com/gtag/js?id={CFG["ga_id"]}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{CFG["ga_id"]}");{ga4_line}</script>' if CFG['ga_id'] else ""
     stamp = BUILD_STAMP
     doc = f'''<!DOCTYPE html>
-<html lang="en" data-wa="{CFG['phone_intl']}"{ads_attr}{html_attrs}>
+<html lang="en" data-wa="{PAGE_CTX['wa_id']}"{ads_attr}{html_attrs}>
 <head>
 <meta charset="utf-8">
 <!-- build {stamp} -->
@@ -778,6 +782,7 @@ def build_llms_txt():
     L.append("- Hours: Saturday to Thursday, 8:00 AM to 1:00 PM and 4:00 PM to 9:00 PM. Closed Friday.")
     L.append("- Speciality: Range Rover (Vogue), Range Rover Sport, Range Rover Velar, Range Rover Evoque, Land Rover Defender, Land Rover Discovery")
     L.append("- Branch 1 (same address): German, European, American and luxury cars (Mercedes-Benz, BMW, Audi, Porsche, Volkswagen, Chevrolet, GMC, Cadillac, Ford, Jeep, Bentley, Rolls-Royce and more)")
+    L.append(f"- Branch 1 WhatsApp: https://wa.me/{CFG['branch1_whatsapp']}")
     L.append("- Booking: WhatsApp booking form on every page; collection and delivery across Sharjah, Dubai and Ajman")
     L.append(f"- Website: {U}/")
     L.append(f"- Instagram: {CFG['instagram']}")
@@ -980,6 +985,13 @@ def b1_head_extra():
     return ""
 
 def build_branch():
+    PAGE_CTX.update(wa_id=CFG['branch1_whatsapp'], wa_label="Branch 1", visit_title="Visit Branch 1", visit_name="Al Rahal Auto Maintenance – Branch 1")
+    try:
+        _build_branch_page()
+    finally:
+        PAGE_CTX.clear(); PAGE_CTX.update(PAGE_CTX_DEFAULT)
+
+def _build_branch_page():
     msg = "Hello Al Rahal Branch 1, I would like to book a service."
     marq = "".join(f'<span>{e(m)}<i></i></span>' for m in ["Mercedes-Benz","BMW","Audi","Porsche","Volkswagen","Chevrolet Tahoe","GMC Yukon","Cadillac Escalade","Ford","Jeep","Bentley","Rolls-Royce","Maserati","MINI"])
     def pill(make, label=None, note=False):
@@ -1063,21 +1075,21 @@ def build_branch():
  </div>
 </div></section>
 
-<section class="section"><div class="wrap split">
- <div class="reveal"><p class="kicker">Visit Branch 1</p><h2>Jabel Tarek Street, opposite Sharjah Cricket Stadium.</h2>
-  <div class="contact-info mt-6">
-   <div>{I("wa")}<div><strong>WhatsApp</strong><a data-bk-open href="{wa(msg)}" target="_blank" rel="noopener"><span>{e(CFG['phone'])} · tap to book</span></a></div></div>
-   <div>{I("phone")}<div><strong>Phone</strong><a href="tel:+{CFG['phone_intl']}"><span>+971 55 747 9292</span></a></div></div>
-   <div>{I("pin")}<div><strong>Address</strong><span>{e(CFG['address'])}, {e(CFG['city'])}, {e(CFG['country'])}</span></div></div>
-   <div>{I("clock")}<div><strong>Opening hours</strong><span class="hours-table">{hrs}</span><span class="hours__status hours__status--inline mt-6" data-hours-status><i></i><b>Checking hours…</b></span></div></div>
-  </div>
-  <div class="cta-inline"><a class="btn btn--ghost" href="{maps}" target="_blank" rel="noopener">{I("pin")} Get directions</a></div>
- </div>
- <div class="map reveal"><iframe src="{CFG['map_embed']}" title="Map to Al Rahal Auto Maintenance Branch 1, Sharjah" loading="lazy" allowfullscreen></iframe></div>
-</div></section>
 
 <section class="section section--bone"><div class="wrap"><div class="section-head"><p class="kicker">Good to know</p></div>{faq_html.replace('class="mt-7"','')}</div></section>
 ''' + book_band("Get a fixed price for your car today", "One message on WhatsApp is all it takes.") + f'''
+<section class="section br-location" id="location"><div class="wrap split">
+ <div class="reveal"><p class="kicker">Branch 1 location</p><h2>Al Rahal Auto Maintenance – Branch 1</h2><p class="lede">Jabel Tarek Street, directly opposite Sharjah Cricket Stadium, Sharjah.</p>
+  <div class="contact-info mt-6">
+   <div>{I("wa")}<div><strong>WhatsApp</strong><a data-bk-open href="{wa(msg)}" target="_blank" rel="noopener"><span>Branch 1 WhatsApp · tap to book</span></a></div></div>
+   <div>{I("phone")}<div><strong>Phone</strong><a href="tel:+{CFG['phone_intl']}"><span>+971 55 747 9292</span></a></div></div>
+   <div>{I("pin")}<div><strong>Branch 1 address</strong><span>{e(CFG['address'])}, {e(CFG['city'])}, {e(CFG['country'])}</span></div></div>
+   <div>{I("clock")}<div><strong>Opening hours</strong><span class="hours-table">{hrs}</span><span class="hours__status hours__status--inline mt-6" data-hours-status><i></i><b>Checking hours…</b></span></div></div>
+  </div>
+  <div class="cta-inline"><a class="btn btn--ghost" href="{maps}" target="_blank" rel="noopener">{I("pin")} Get directions to Branch 1</a><a class="btn btn--wa" href="https://wa.me/{CFG['branch1_whatsapp']}" target="_blank" rel="noopener">{I("wa")} Chat on WhatsApp</a></div>
+ </div>
+ <div class="map reveal"><iframe src="{CFG['map_embed']}" title="Map to Al Rahal Auto Maintenance Branch 1, Sharjah" loading="lazy" allowfullscreen></iframe></div>
+</div></section>
 <nav class="br-sticky" aria-label="Contact Branch 1"><a class="br-sticky__call" href="tel:+{CFG['phone_intl']}">{I("phone")} Call</a><a class="br-sticky__wa" data-bk-open href="{wa(msg)}" target="_blank" rel="noopener">{I("wa")} WhatsApp</a></nav>'''
     lb = local_business_schema()
     knows = sorted({b for _,_,_,_,bs,_,_ in BRANCH_MAKES for b in bs} | {m for _,m in BRANCH_MODELS})
@@ -1087,6 +1099,7 @@ def build_branch():
       "url":CFG['url']+BRANCH_URL,"telephone":lb.get("telephone"),"email":CFG['email'],"priceRange":"$$","image":CFG['url']+"/assets/brand/hero-home-1871.07ec78f3.jpg",
       "address":lb.get("address"),"geo":lb.get("geo"),"hasMap":lb.get("hasMap"),"openingHoursSpecification":lb.get("openingHoursSpecification"),
       "parentOrganization":{"@id":CFG['url']+"/#business"},"areaServed":[{"@type":"City","name":c} for c in ["Sharjah","Dubai","Ajman"]],
+      "contactPoint":{"@type":"ContactPoint","contactType":"customer service","telephone":"+"+CFG['phone_intl'],"url":f"https://wa.me/{CFG['branch1_whatsapp']}","areaServed":"AE","availableLanguage":["English","Arabic"]},
       "knowsAbout":knows,
       "hasOfferCatalog":{"@type":"OfferCatalog","name":"Branch 1 services","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":t,"description":d}} for _,t,d in BRANCH_SERVICES]}}
     page("branch-1/", "Mercedes, BMW, Porsche & American Car Garage | Al Rahal Sharjah",
