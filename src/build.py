@@ -1061,13 +1061,7 @@ def _build_branch_page():
  <div class="cta-inline reveal"><a data-bk-open class="btn btn--wa btn--lg" href="{wa(msg)}" target="_blank" rel="noopener">{I("wa")} Get a fixed price</a></div>
 </div></section>
 
-<section class="section reviews-x"><div class="wrap">
- <div class="section-head section-head--center reveal"><p class="kicker">What our customers say</p><h2>Rated by owners across the UAE.</h2><p class="lede">Real, verified Google reviews for Al Rahal Auto Maintenance.</p></div>
- <div class="reviews-x__embed reveal" data-lazy-reviews><div class="sk-ww-google-reviews" data-embed-id="25711190"></div></div>
- <div class="cta-inline" style="justify-content:center"><a class="btn btn--dark" href="{maps}" target="_blank" rel="noopener">Read us on Google {I("arrow")}</a></div>
-</div></section>
-
-<section class="section section--bone"><div class="wrap">
+<section class="section"><div class="wrap">
  <div class="section-head reveal"><p class="kicker">How it works</p><h2>Four steps from message to handover.</h2></div>
  <div class="steps reveal">
   <div class="step"><h3>Message us</h3><p>Send your make, model and the issue on WhatsApp. An expert replies within minutes with an initial view and a booking time.</p></div>
