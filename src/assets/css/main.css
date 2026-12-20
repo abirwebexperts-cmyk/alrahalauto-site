@@ -673,6 +673,7 @@
   }
   .br-location{border-block-start:1px solid var(--line)}
   .br-location .lede{margin-block-start:.6rem}
+  .br-location .contact-info a{display:block;inline-size:fit-content}
   .br-callout{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem;padding:1.3rem 1.6rem;border:1px solid var(--line);border-inline-start:3px solid var(--bronze);border-radius:var(--radius-lg);background:var(--white)}
   .br-callout p{max-inline-size:62ch}
   .br-callout strong{display:block;font-family:var(--font-display);font-weight:500;font-size:var(--fs-1);margin-block-end:.2rem}
