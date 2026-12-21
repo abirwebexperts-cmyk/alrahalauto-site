@@ -6,6 +6,7 @@ Edit  data/*.py and config below, then re-run. Upload /dist to public_html.
 """
 import os, re, shutil, html, json, datetime
 from data.services import SERVICES
+from data.enquiries import ARTICLE_SERVICES, BRAND_TOPICS
 from data.content import MODELS, BRANDS, POSTS, TESTIMONIALS, GENERAL_FAQ, GALLERY
 from data.areas import AREAS, AREA_SERVICES
 
@@ -21,6 +22,7 @@ CFG = dict(
   branch1_lat="25.3285125", branch1_lng="55.4234219",
   city="Sharjah", country="United Arab Emirates",
   address="Jabel Tarek Street, opposite Sharjah Cricket Stadium",
+  reviews="https://www.google.com/maps/place/Al+Rahal+Auto+Maintenance/@25.3288278,55.4237455,17z/data=!4m8!3m7!1s0x3e5f59486cd4378f:0x4eafc3d098e45e00!8m2!3d25.3288278!4d55.4237455!9m1!1b1!16s%2Fg%2F11h16r78r",
   map_embed="https://www.google.com/maps?q=Al+Rahal+Auto+Maintenance+Workshop+Jabel+Tarek+Street+Sharjah&output=embed",
   lat="25.3308", lng="55.4197",
   hours="Saturday – Thursday · 8:00 AM – 1:00 PM & 4:00 PM – 9:00 PM · Friday closed",
@@ -355,10 +357,17 @@ def page_hero(title, lede, bcs, bg):
     return f'''<section class="page-hero"><div class="page-hero__bg">{img(bg, "", loading="eager")}</div><div class="wrap">{crumbs(bcs)}<h1>{title}</h1><p class="lede">{lede}</p>
     <div class="cta-inline"><a data-bk-open class="btn btn--wa btn--lg" href="{wa(f"Hello Al Rahal, I would like to enquire about {re.sub('<[^>]+>','',title)}.")}" target="_blank" rel="noopener">{I("wa")} Book on WhatsApp</a><a class="btn btn--ghost" href="tel:+{CFG['phone_intl']}">{I("phone")} {CFG['phone']}</a></div></div></section>'''
 
-def book_band(h="Book your Range Rover service on WhatsApp", p="Send your model, year, and the issue. An expert will reply within minutes with a clear price and the next available slot."):
+def ask_link(message, label="Ask on WhatsApp", classes="btn btn--wa"):
+    """Direct questions use a normal WhatsApp link. Book buttons retain the dialog."""
+    return f'<a class="{classes}" href="{wa(message)}" target="_blank" rel="noopener">{I("wa")} {e(label)}</a>'
+
+def book_band(h="Book your Range Rover service on WhatsApp", p="Send your model, year, and the issue. An expert will reply within minutes with a clear price and the next available slot.", *, question="Hello Al Rahal, I have a question about my car. The model and year are "):
     return f'''<section class="book" id="book"><div class="wrap">
   <p class="kicker">Ready when you are</p><h2>{h}</h2><p class="lede">{p}</p>
+  <div class="cta-inline" style="justify-content:center;margin-block-start:0">
   <a data-bk-open class="btn btn--wa btn--xl" href="{wa("Hello Al Rahal, I would like to book a service. My car is: ")}" target="_blank" rel="noopener">{I("wa")} Book Now · {PAGE_CTX['wa_label']}</a>
+  {ask_link(question, classes="btn btn--ghost btn--lg")}
+  </div>
   <div class="book__note"><span>{I("check")} Reply within minutes</span><span>{I("check")} Fixed price before work starts</span><span>{I("check")} Collection & delivery available</span></div>
 </div></section>'''
 
@@ -471,7 +480,7 @@ def build_home():
  <div class="trust__item">{I("award")}<div><strong>25+ years</strong><span>Land Rover experience</span></div></div>
  <div class="trust__item">{I("diagnostics")}<div><strong>Dealer-level</strong><span>Diagnostic equipment</span></div></div>
  <div class="trust__item">{I("shield")}<div><strong>Genuine parts</strong><span>With written warranty</span></div></div>
- <div class="trust__item">{I("wa")}<div><strong>WhatsApp</strong><span>Booking, reports & photos</span></div></div>
+ <a class="trust__item" href="{wa("Hello Al Rahal, I have a question for the main workshop about my car.")}" target="_blank" rel="noopener">{I("wa")}<div><strong>WhatsApp</strong><span><u>Ask the workshop</u></span></div></a>
 </div></section>
 
 <section class="section" id="services"><div class="wrap">
@@ -530,7 +539,7 @@ def build_home():
 <section class="section reviews-x"><div class="wrap">
  <div class="section-head section-head--center reveal"><p class="kicker">What owners say</p><h2>Rated by Range Rover owners across the UAE.</h2><p class="lede">Real, verified Google reviews from customers who trust us with their Range Rover and Land Rover.</p></div>
  <div class="reviews-x__embed reveal" data-lazy-reviews><div class="sk-ww-google-reviews" data-embed-id="25711190"></div></div>
- <div class="cta-inline" style="justify-content:center"><a class="btn btn--dark" href="https://search.google.com/local/reviews?placeid=" target="_blank" rel="noopener">Read us on Google {I("arrow")}</a></div>
+ <div class="cta-inline" style="justify-content:center"><a class="btn btn--dark" href="{CFG['reviews']}" target="_blank" rel="noopener">Read Google reviews {I("arrow")}</a></div>
 </div></section>
 
 {book_band("Get a fixed price for your Range Rover today", "One message on WhatsApp is all it takes.")}
@@ -566,6 +575,8 @@ def service_page(s, m=None):
     related = "".join(f'<li><a href="/services/{x["slug"]}/{m["slug"]+"/" if m else ""}">{e(x["name"])} {I("arrow")}</a></li>' for x in SERVICES if x is not s)[:0] or "".join(f'<li><a href="/services/{x["slug"]}/{(m["slug"]+"/") if m else ""}">{e(x["name"])}<span>›</span></a></li>' for x in SERVICES[:12] if x is not s)
     models_list = "".join(f'<a href="/services/{s["slug"]}/{x["slug"]}/">{e(x["name"])}</a>' for x in MODELS if x is not m)
     area_links = ('<h2>This service by area</h2><div class="tags">' + "".join(f'<a href="/locations/{a["slug"]}/{s["slug"]}/">{e(a["name"])}</a>' for a in AREAS) + '</div>') if s['slug'] in AREA_SERVICES else ''
+    vehicle = f" for my {car}" if m else ""
+    question = f"Hello Al Rahal, could I get a quote for {s['name']}{vehicle}? My model and year are "
     body = page_hero(title_h, e(s['short']), bcs, f"assets/img/services/{s['slug']}.jpg")
     body += ctx_tags(s['name'], m) + f'''
 <section class="section"><div class="wrap with-aside">
@@ -577,7 +588,7 @@ def service_page(s, m=None):
   <h2>How we work</h2>
   <p>Every job begins with a proper diagnosis on the lift and on Land Rover's diagnostic platform. You receive a written report, photos and a fixed price on WhatsApp before any work begins. Genuine or OE-equivalent parts are used, every repair carries a written warranty, and the vehicle is road tested before handover.</p>
   {faq_html}
-  <div class="cta-inline"><a data-bk-open class="btn btn--wa btn--lg" href="{wa(f"Hello Al Rahal, I need {s['name']} for my {car}. ")}" target="_blank" rel="noopener">{I("wa")} Get a fixed price on WhatsApp</a></div>
+  <div class="cta-inline">{ask_link(question, "Ask for a quote", "btn btn--wa btn--lg")}</div>
   <h2>This service by model</h2><div class="tags">{models_list}</div>
   {area_links}
  </article>
@@ -585,7 +596,7 @@ def service_page(s, m=None):
   <div class="aside__box aside__box--dark"><h3>Book {e(s['name'].lower())}</h3><p>Message us with your model and year. We reply within minutes during working hours.</p><a data-bk-open class="btn btn--wa" href="{wa(f"Hello Al Rahal, I need {s['name']} for my {car}. ")}" target="_blank" rel="noopener">{I("wa")} {CFG['phone']}</a><a class="btn btn--ghost" href="tel:+{CFG['phone_intl']}">{I("phone")} Call</a></div>
   <div class="aside__box"><h3>Other services</h3><ul role="list">{related}</ul><a class="card__link" href="/services/">All services {I("arrow")}</a></div>
  </aside>
-</div></section>''' + book_band(f"Book {e(s['name'].lower())} on WhatsApp")
+</div></section>''' + book_band(f"Book {e(s['name'].lower())} on WhatsApp", question=question)
     svc_schema = {"@context":"https://schema.org","@type":"Service","name":f"{s['name']} for {car}","serviceType":s['name'],"provider":{"@id":CFG['url']+"/#business"},"areaServed":[{"@type":"City","name":a["name"]} for a in AREAS if a.get("hub")]+[{"@type":"Place","name":a["name"]+", "+a["emirate"]} for a in AREAS if not a.get("hub")],"serviceArea":{"@type":"GeoCircle","geoMidpoint":{"@type":"GeoCoordinates","latitude":CFG['lat'],"longitude":CFG['lng']},"geoRadius":"160000"},"url":CFG['url']+"/"+slug,"description":s['short']}
     t = f"{s['name']} · {car} | {CFG['short']}" if m else f"{s['name']} Sharjah & Dubai | Range Rover | {CFG['short']}"
     page(slug, t, f"{s['short']} Specialist {s['name'].lower()} for {car} in {CFG['city']}. Fixed price on WhatsApp {CFG['phone']}.", body, "/services/", schema=[svc_schema, faq_schema], image=f"assets/img/services/{s['slug']}.jpg", breadcrumbs=bcs)
@@ -613,15 +624,45 @@ def build_models():
  <section class="section"><div class="wrap">{faq_html.replace('class="mt-7"','')}</div></section>''' + book_band(f"Book your {e(m['name'].split('(')[0].strip())} on WhatsApp")
         page(f"models/{m['slug']}/", f"{m['name']} Specialist Sharjah & Dubai | {CFG['short']}", f"{m['name']} servicing, repair and known-issue fixes in {CFG['city']}: {', '.join(m['issues'][:3]).lower()}. Genuine parts, dealer diagnostics. WhatsApp {CFG['phone']}.", body, "/models/", schema=faq_schema, image=f"assets/img/models/{m['slug']}.jpg", breadcrumbs=[("Home","/"),("Models","/models/"),(m['name'], f"/models/{m['slug']}/")])
 
+def branch_brand(b):
+    name = b["name"]
+    makes = ("Bentley", "Rolls-Royce") if b["slug"] == "bentley-rolls-royce" else (name,)
+    section = next(key for key, _, _, _, brands, _, _ in BRANCH_MAKES if makes[0] in brands)
+    context = '<span hidden data-page-branch="Branch 1"></span>'
+    if len(makes) == 1:
+        context += f'<span hidden data-page-vehicle="{e(name)}"></span>'
+    question = f"Hello Al Rahal Branch 1, I have a question about my {name}." if len(makes) == 1 else "Hello Al Rahal Branch 1, I have a question about a Bentley or Rolls-Royce."
+    choices = ""
+    if len(makes) > 1:
+        choices = '<div class="tags">' + "".join(
+            f'<a data-bk-open data-bk-vehicle="{e(make)}" href="{wa(f"Hello Al Rahal Branch 1, I would like to book my {make}.")}" target="_blank" rel="noopener">Book {e(make)}</a>'
+            for make in makes
+        ) + '</div>'
+    links = []
+    for icon, title, detail in BRAND_TOPICS[b["slug"]]:
+        topic = f"Hello Al Rahal Branch 1, I’m looking at {name} services. Could you help with {title}? My model and year are "
+        links.append(f'<a href="{wa(topic)}" target="_blank" rel="noopener">{I(icon)}<div><strong>{e(title)}</strong><span>{e(detail)}</span></div></a>')
+    return context + f"""
+<section class="section" style="padding-block:var(--sp-6) 0"><div class="wrap"><div class="br-callout">
+ <p><strong>{e(name)} service at Branch 1</strong>Opposite Sharjah Cricket Stadium on Jabel Tarek Street.</p>
+ <a class="btn btn--dark" href="/branch-1/#{section}">See Branch 1 {I("arrow")}</a>
+</div></div></section>
+<section class="section"><div class="wrap cq">
+ <div class="section-head"><h2>Services for {e(name)}</h2>
+ <p class="lede">Choose a topic to ask the workshop on WhatsApp. Include the model, year and what you noticed.</p>{choices}</div>
+ <div class="service-row">{"".join(links)}</div>
+</div></section>""" + book_band(f"Book your {e(name)} on WhatsApp", question=question)
+
 def build_brands():
     for b in BRANDS:
-        models = "".join(f'<a class="model" href="/models/{m["slug"]}/">{img(f"assets/img/models/{m["slug"]}.jpg", m["name"])}<h3>{e(m["name"])}</h3><span>{e(m["short"])}</span><em>Known issues & services</em></a>' for m in MODELS if m['slug'] in b['models'])
-        svcs = "".join(f'<a href="/services/{s["slug"]}/">{I(s["icon"])}<div><strong>{e(s["name"])}</strong><span>{e(s["short"][:60])}…</span></div></a>' for s in SERVICES)
-        extra = f'<section class="section section--dark"><div class="wrap"><div class="section-head"><h2>{e(b["name"])} models we specialise in</h2></div><div class="models">{models}</div></div></section>' if models else ""
-        body = page_hero(f"{e(b['name'])} <br>specialist service & repair in {e(CFG['city'])}", e(b['intro']), [("Home","/"),("Brands","/services/"),(b['name'], f"/brands/{b['slug']}/")], f"assets/img/brands/{b['slug']}.jpg")
-        if not b['primary']:
-            body += f'''<section class="section" style="padding-block:var(--sp-6) 0"><div class="wrap"><div class="br-callout"><p><strong>{e(b['name'])} is serviced at Al Rahal Branch 1</strong>Our second workshop at the same address, dedicated to German, European, American and luxury cars.</p><a class="btn btn--dark" href="/branch-1/">See Branch 1 {I("arrow")}</a></div></div></section>'''
-        body += extra + f'<section class="section"><div class="wrap cq"><div class="section-head"><h2>Services for {e(b["name"])}</h2></div><div class="service-row">{svcs}</div></div></section>' + book_band(f"Book your {e(b['name'])} on WhatsApp")
+        body = page_hero(f"{e(b['name'])} <br>specialist service & repair in {e(CFG['city'])}", e(b['intro']), [("Home","/"),(("Brands","/services/") if b['primary'] else ("Branch 1","/branch-1/")),(b['name'], f"/brands/{b['slug']}/")], f"assets/img/brands/{b['slug']}.jpg")
+        if b["primary"]:
+            models = "".join(f'<a class="model" href="/models/{m["slug"]}/">{img(f"assets/img/models/{m["slug"]}.jpg", m["name"])}<h3>{e(m["name"])}</h3><span>{e(m["short"])}</span><em>Known issues & services</em></a>' for m in MODELS if m['slug'] in b['models'])
+            svcs = "".join(f'<a href="/services/{s["slug"]}/">{I(s["icon"])}<div><strong>{e(s["name"])}</strong><span>{e(s["short"][:60])}…</span></div></a>' for s in SERVICES)
+            extra = f'<section class="section section--dark"><div class="wrap"><div class="section-head"><h2>{e(b["name"])} models we specialise in</h2></div><div class="models">{models}</div></div></section>' if models else ""
+            body += extra + f'<section class="section"><div class="wrap cq"><div class="section-head"><h2>Services for {e(b["name"])}</h2></div><div class="service-row">{svcs}</div></div></section>' + book_band(f"Book your {e(b['name'])} on WhatsApp")
+        else:
+            body += branch_brand(b)
         page(f"brands/{b['slug']}/", f"{b['name']} Specialist Garage Sharjah & Dubai | {CFG['short']}", f"{b['name']} servicing, diagnostics and repair in {CFG['city']} with genuine parts and dealer-level equipment. Fixed prices on WhatsApp {CFG['phone']}.", body, f"/brands/{b['slug']}/", image=f"assets/img/brands/{b['slug']}.jpg", breadcrumbs=[("Home","/"),(b['name'], f"/brands/{b['slug']}/")])
 
 def build_blog():
@@ -632,6 +673,7 @@ def build_blog():
     for i,p in enumerate(POSTS):
         d = datetime.date.fromisoformat(p['date']).strftime("%d %B %Y")
         post_faq_html, post_faq_schema = faq_block(p['faqs'], "Frequently asked questions") if p.get('faqs') else ("", None)
+        related_services = [SV[key] for key in ARTICLE_SERVICES.get(p['slug'], ("diagnostics", "periodic-service"))]
         others = [x for x in POSTS if x is not p][:3]
         rel = "".join(post_card(x) for x in others)
         body = f'''<section class="page-hero"><div class="wrap">{crumbs([("Home","/"),("Blog","/blog/"),(p['title'], f"/blog/{p['slug']}/")])}<p class="kicker">{e(p['cat'])}</p><h1>{e(p['title'])}</h1><p class="meta"><time datetime="{p['date']}">{d}</time><span>{p['read']} min read</span><span>By the Al Rahal technical team</span></p></div></section>
@@ -639,7 +681,7 @@ def build_blog():
  <article class="prose"><div class="post-hero">{img(f"assets/img/blog/{p['slug']}.jpg", p['title'], loading="eager")}</div>{p['body']}{post_faq_html}
   <div class="cta-inline"><a class="btn btn--wa btn--lg" href="{wa("Hello Al Rahal, I read your article \"" + p['title'] + "\" and would like advice about my car.")}" target="_blank" rel="noopener">{I("wa")} Ask an expert on WhatsApp</a></div></article>
  <aside class="aside"><div class="aside__box aside__box--dark"><h3>Worried about this on your car?</h3><p>Send a message or a short video of the symptom. We will tell you what to expect before you drive in.</p><a class="btn btn--wa" href="{wa("Hello Al Rahal, I would like advice about my Range Rover.")}" target="_blank" rel="noopener">{I("wa")} {CFG['phone']}</a></div>
-  <div class="aside__box"><h3>Related services</h3><ul role="list">{"".join(f'<li><a href="/services/{s["slug"]}/">{e(s["name"])}<span>›</span></a></li>' for s in SERVICES[:8])}</ul></div></aside>
+  <div class="aside__box"><h3>Related services</h3><ul role="list">{"".join(f'<li><a href="/services/{s["slug"]}/">{e(s["name"])}<span>›</span></a></li>' for s in related_services)}</ul></div></aside>
 </div></section>
 <section class="section section--bone related"><div class="wrap"><h2>Keep reading</h2><div class="grid grid--3 mt-6">{rel}</div></div></section>''' + book_band()
         schema = {"@context":"https://schema.org","@type":"BlogPosting","headline":p['title'],"description":p['excerpt'],"datePublished":p['date'],"dateModified":p['date'],"image":f"{CFG['url']}/assets/img/blog/{p['slug']}.jpg","author":{"@type":"Organization","name":CFG['name']},"publisher":{"@id":CFG['url']+"/#business"},"mainEntityOfPage":f"{CFG['url']}/blog/{p['slug']}/"}
@@ -729,7 +771,7 @@ def build_areas():
   <div class="aside__box"><h3>Popular in {e(a['name'])}</h3><ul role="list">{"".join(f'<li><a href="/locations/{a["slug"]}/{sv}/">{e(SV[sv]["name"])}<span>›</span></a></li>' for sv in AREA_SERVICES)}</ul></div>
  </aside>
 </div></section>
-<section class="section section--bone"><div class="wrap"><div class="section-head"><h2>Specialist services for {e(a['name'])}</h2></div><div class="grid grid--3">{svcs}</div></div></section>''' + book_band(f"Book your Range Rover service from {e(a['name'])}")
+<section class="section section--bone"><div class="wrap"><div class="section-head"><h2>Specialist services for {e(a['name'])}</h2></div><div class="grid grid--3">{svcs}</div></div></section>''' + book_band(f"Book your Range Rover service from {e(a['name'])}", question=f"Hello Al Rahal, I am in {a['name']} and have a question about my car.")
         page(f"locations/{a['slug']}/", f"Range Rover Specialist {a['name']} | Service & Repair | {CFG['short']}", f"Range Rover and Land Rover service, repair and diagnostics for {a['name']} owners. {dist} {collect} Fixed prices on WhatsApp {CFG['phone']}.", body, "/locations/", schema=faq_schema, breadcrumbs=[("Home","/"),("Areas","/locations/"),(a['name'], f"/locations/{a['slug']}/")])
         for sv in AREA_SERVICES:
             s_ = SV[sv]
@@ -752,7 +794,7 @@ def build_areas():
   <div class="aside__box aside__box--dark"><h3>Book from {e(a['name'])}</h3><p>{dist}<br>{collect}</p><a data-bk-open class="btn btn--wa" href="{wa(f"Hello Al Rahal, I am in {a['name']} and need {s_['name']}.")}" target="_blank" rel="noopener">{I("wa")} {CFG['phone']}</a></div>
   <div class="aside__box"><h3>By model</h3><ul role="list">{"".join(f'<li><a href="/services/{sv}/{m["slug"]}/">{e(m["name"])}<span>›</span></a></li>' for m in MODELS)}</ul></div>
  </aside>
-</div></section>''' + book_band(f"Book {e(s_['name'].lower())} from {e(a['name'])}")
+</div></section>''' + book_band(f"Book {e(s_['name'].lower())} from {e(a['name'])}", question=f"Hello Al Rahal, I am in {a['name']} and have a question about {s_['name']}.")
             svc_schema={"@context":"https://schema.org","@type":"Service","name":f"{s_['name']} in {a['name']}","serviceType":s_['name'],"provider":{"@id":CFG['url']+"/#business"},"areaServed":{"@type":"Place","name":f"{a['name']}, {a['emirate']}"},"url":f"{CFG['url']}/locations/{a['slug']}/{sv}/","description":s_['short']}
             page(f"locations/{a['slug']}/{sv}/", f"Range Rover {s_['name']} {a['name']} | {CFG['short']}", f"Range Rover {s_['name'].lower()} for {a['name']} owners. {dist} {collect} Genuine parts, written warranty, fixed price on WhatsApp {CFG['phone']}.", body, "/locations/", schema=[svc_schema, faq_schema2], image=f"assets/img/services/{sv}.jpg", breadcrumbs=bcs)
 
@@ -763,7 +805,7 @@ def build_misc():
     figs = "".join(f'<figure>{img(f"assets/img/gallery/{f}", c)}<figcaption>{e(c)}</figcaption></figure>' for f,c in GALLERY)
     body = page_hero("Inside the workshop", "A look at the facility, the equipment and the work.", [("Home","/"),("Gallery","/gallery/")], "assets/img/hero/models-hero.jpg") + f'<section class="section"><div class="wrap"><div class="gallery">{figs}</div></div></section>' + book_band()
     page("gallery/", f"Workshop Gallery | {CFG['name']}", "Photos from inside Al Rahal Auto Maintenance: Range Rover engine rebuilds, air suspension, diagnostics, detailing and the customer lounge.", body, "/gallery/", breadcrumbs=[("Home","/"),("Gallery","/gallery/")])
-    body = page_hero("Privacy policy", "How this website handles your information.", [("Home","/"),("Privacy","/privacy/")], "assets/img/hero/contact-hero.jpg") + f'''<section class="section"><div class="wrap prose"><p>This website does not store personal information. Contact and booking forms open WhatsApp on your device with the details you entered; nothing is saved on our servers. We may use Google Analytics to understand which pages are visited. You can contact us at {CFG['email']} to ask any question about your data.</p><p>Last updated {TODAY}.</p></div></section>'''
+    body = page_hero("Privacy policy", "How this website handles your information.", [("Home","/"),("Privacy","/privacy/")], "assets/img/hero/contact-hero.jpg") + f'''<section class="section"><div class="wrap prose"><p>This website does not store personal information. Contact and booking forms open WhatsApp on your device with the details you entered; nothing is saved on our servers. We may use Google Analytics to understand which pages are visited. You can contact us at {CFG['email']} to ask any question about your data.</p><p>For a privacy question, <a href="{wa("Hello Al Rahal, I have a privacy question.")}" target="_blank" rel="noopener">ask us on WhatsApp</a>.</p><p>Last updated {TODAY}.</p></div></section>'''
     page("privacy/", f"Privacy Policy | {CFG['name']}", "Privacy policy for the Al Rahal Auto Maintenance website.", body, "/privacy/", breadcrumbs=[("Home","/"),("Privacy","/privacy/")])
     # 404
     body = f'<section class="section" style="min-block-size:60dvh;display:grid;place-items:center;text-align:center"><div><p class="kicker">Page not found</p><h1>That page has gone off-road.</h1><p class="lede mt-6">Try the services menu, or message us on WhatsApp and we will point you the right way.</p><div class="cta-inline" style="justify-content:center"><a class="btn btn--dark" href="/services/">All services</a><a class="btn btn--wa" href="{wa("Hello Al Rahal")}" target="_blank" rel="noopener">{I("wa")} WhatsApp</a></div></div></section>'
@@ -998,6 +1040,7 @@ def build_branch():
 
 def _build_branch_page():
     msg = "Hello Al Rahal Branch 1, I would like to book a service."
+    question = "Hello Al Rahal Branch 1, I have a question about my car. The make, model and year are "
     marq = "".join(f'<span>{e(m)}<i></i></span>' for m in ["Mercedes-Benz","BMW","Audi","Porsche","Volkswagen","Chevrolet Tahoe","GMC Yukon","Cadillac Escalade","Ford","Jeep","Bentley","Rolls-Royce","Maserati","MINI"])
     def pill(make, label=None, note=False):
         label = label or make
@@ -1008,7 +1051,7 @@ def _build_branch_page():
         cards += f'''<article class="card br-make" id="{k}"><div class="card__media"><span class="card__icon">{I(ic)}</span>{img(f"assets/img/branch/{imgf}", f"{title} service and repair at Al Rahal Branch 1, Sharjah")}</div>
     <div class="card__body"><h3>{e(title)}</h3><p class="br-make__models">{e(popular)}</p><p>{e(work)}</p><div class="tags">{"".join(pill(b) for b in brands)}</div></div></article>'''
     cards += f'''<article class="card br-make br-make--ask"><div class="card__media"><span class="br-ask__icon">{I("wa")}</span></div>
-    <div class="card__body"><h3>Don't see your car?</h3><p>Send the make, model and year on WhatsApp. If it isn't something we can do properly, we'll tell you straight away.</p><a data-bk-open class="card__link" href="{wa("Hello Al Rahal Branch 1, can you work on my car? It is a ")}" target="_blank" rel="noopener">Ask Branch 1 {I("arrow")}</a></div></article>'''
+    <div class="card__body"><h3>Don't see your car?</h3><p>Send the make, model and year on WhatsApp. If it isn't something we can do properly, we'll tell you straight away.</p><a class="card__link" href="{wa("Hello Al Rahal Branch 1, can you work on my car? It is a ")}" target="_blank" rel="noopener">Ask Branch 1 {I("arrow")}</a></div></article>'''
     models = "".join(pill(mk, label, note=True) for mk,label in BRANCH_MODELS)
     faults = "".join(f'<div class="br-fault"><h3>{e(mk)}</h3><p>{e(t)}</p></div>' for mk,t in BRANCH_FAULTS)
     svcs = "".join(f'<div class="feature">{I(ic)}<h3>{e(t)}</h3><p>{e(d)}</p></div>' for ic,t,d in BRANCH_SERVICES)
@@ -1059,7 +1102,7 @@ def _build_branch_page():
  <div class="features reveal">{svcs}</div>
 </div></section>
 
-{book_band("Book your car in at Branch 1", "Send the make, model and year with the issue. An expert replies within minutes with a clear price and the next available slot.")}
+{book_band("Book your car in at Branch 1", "Send the make, model and year with the issue. An expert replies within minutes with a clear price and the next available slot.", question=question)}
 
 <section class="section"><div class="wrap">
  <div class="section-head reveal"><p class="kicker">Known faults, by make</p><h2>The problems these cars are known for, fixed properly.</h2><p class="lede">Most premium cars have a few well-known weak points. We diagnose them before quoting, so you pay for the actual fault and not a guess.</p></div>
@@ -1069,7 +1112,7 @@ def _build_branch_page():
 <section class="section section--bone"><div class="wrap">
  <div class="section-head reveal"><p class="kicker">Branch 1 or the main dealer?</p><h2>How Branch 1 compares with a main dealer.</h2><p class="lede">The main dealer is the right place for recalls and warranty claims. For everything else, this is what changes when you bring your car to us.</p></div>
  <div class="br-compare reveal"><table><thead><tr><th scope="col"><span class="vh">Compared</span></th><th scope="col">Main dealer</th><th scope="col">Al Rahal Branch 1</th></tr></thead><tbody>{rows}</tbody></table></div>
- <div class="cta-inline reveal"><a data-bk-open class="btn btn--wa btn--lg" href="{wa(msg)}" target="_blank" rel="noopener">{I("wa")} Get a fixed price</a></div>
+ <div class="cta-inline reveal">{ask_link("Hello Al Rahal Branch 1, could I get a quote for my car?", "Ask for a quote", "btn btn--wa btn--lg")}</div>
 </div></section>
 
 <section class="section"><div class="wrap">
@@ -1084,7 +1127,7 @@ def _build_branch_page():
 
 
 <section class="section section--bone"><div class="wrap"><div class="section-head"><p class="kicker">Good to know</p></div>{faq_html.replace('class="mt-7"','')}</div></section>
-''' + book_band("Get a fixed price for your car today", "One message on WhatsApp is all it takes.") + f'''
+''' + book_band("Get a fixed price for your car today", "One message on WhatsApp is all it takes.", question=question) + f'''
 <section class="section br-location" id="location"><div class="wrap split">
  <div class="reveal"><p class="kicker">Branch 1 location</p><h2>Al Rahal Auto Maintenance – Branch 1</h2><p class="lede">Jabel Tarek Street, directly opposite Sharjah Cricket Stadium, Sharjah.</p>
   <div class="contact-info mt-6">
@@ -1097,7 +1140,7 @@ def _build_branch_page():
  </div>
  <div class="map reveal"><iframe src="https://www.google.com/maps?q={CFG['branch1_lat']},{CFG['branch1_lng']}&z=17&output=embed" title="Map to Al Rahal Auto Maintenance – Branch 1, Sharjah" loading="lazy" allowfullscreen></iframe></div>
 </div></section>
-<nav class="br-sticky" aria-label="Contact Branch 1"><a class="br-sticky__call" href="tel:+{CFG['phone_intl']}">{I("phone")} Call</a><a class="br-sticky__wa" data-bk-open href="{wa(msg)}" target="_blank" rel="noopener">{I("wa")} WhatsApp</a></nav>'''
+<nav class="br-sticky" aria-label="Contact Branch 1"><a class="br-sticky__call" href="tel:+{CFG['phone_intl']}">{I("phone")} Call</a><a class="br-sticky__wa" href="{wa(question)}" target="_blank" rel="noopener">{I("wa")} WhatsApp</a></nav>'''
     lb = local_business_schema()
     knows = sorted({b for _,_,_,_,bs,_,_ in BRANCH_MAKES for b in bs} | {m for _,m in BRANCH_MODELS})
     branch_schema = {"@context":"https://schema.org","@type":"AutoRepair","@id":CFG['url']+BRANCH_URL+"#branch","name":BRANCH_NAME,
