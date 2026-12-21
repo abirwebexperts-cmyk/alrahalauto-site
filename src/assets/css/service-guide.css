@@ -1,0 +1,94 @@
+/* Only the two workshop landing pages and the six model guides use this file. */
+.guide {
+  margin-block-start: var(--sp-7);
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: 0 0 0 1px var(--line), 0 12px 36px -30px var(--graphite);
+  overflow: clip;
+}
+.guide__vehicle, .guide__topics {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: clamp(1.25rem, 3vw, 2.6rem);
+}
+.guide__vehicle {background: var(--green); color: var(--ivory)}
+.guide__vehicle > p {
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--bronze-2);
+}
+.guide__vehicle h2 {font-size: var(--fs-3)}
+.guide__vehicle label {font-size: .875rem; min-width: 0}
+.guide__vehicle select {
+  display: block;
+  margin-top: .4rem;
+  width: 100%;
+  min-width: 0;
+  font-size: 1rem;
+  min-height: 3.1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--ivory);
+  padding-inline: .65rem;
+  color: var(--graphite);
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.guide a {display:flex; align-items:center; gap:.55rem; font-weight:700; min-height:44px}
+.guide a:hover, .guide a:focus-visible {text-decoration: underline; text-underline-offset:.2em}
+.guide svg {width:1.2rem; height:1.2rem; flex:none}
+.guide__vehicle a {font-size:.875rem; justify-content:space-between}
+.guide__vehicle a svg {color:var(--bronze-2)}
+.guide__topics > p {font-size:var(--fs-0); color:var(--slate)}
+.guide__links {display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.65rem}
+.guide__links a {
+  font-size: .97rem;
+  line-height: 1.4;
+  padding: .95rem 1rem;
+  min-height: 5rem;
+  border-radius: var(--radius);
+  background: var(--ivory);
+  color: var(--green);
+  justify-content: space-between;
+}
+.guide__links a:hover {background:var(--bone)}
+.guide__help {display:flex; flex-wrap:wrap; gap:.2rem 1.5rem; font-size:.9rem; color:var(--green-2)}
+.guide-example {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) minmax(0, 1.7fr);
+  align-items:center;
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  overflow:clip;
+  margin-top: var(--sp-7);
+}
+.guide-example > img {width:100%; height:100%; max-height:28rem; object-fit:cover}
+.guide-example > div {min-width:0; padding:clamp(1.25rem,3vw,2.5rem)}
+.guide-example .kicker {color:#785922}
+.guide-example h3 {font-size:var(--fs-3); margin-bottom:.8rem}
+.guide-example .card__link {margin:0; min-height:44px}
+.guide-example .cta-inline {column-gap:1.25rem}
+.model-guide {margin-block:var(--sp-5)}
+.model-guide a {display:flex; align-items:center; justify-content:space-between; gap:1rem; min-height:48px; padding-block:.7rem; border-bottom:1px solid var(--line); font-weight:700; color:var(--green)}
+.model-guide svg {width:1.15rem; flex:none}
+.model-guide a:hover {text-decoration:underline}
+@media(max-width: 880px) {
+  .guide, .guide-example {grid-template-columns:minmax(0,1fr)}
+  .guide-example > img {aspect-ratio: 16/9; height:auto; object-position:center 62%}
+  .guide__vehicle, .guide__topics {gap:.65rem}
+}
+@media(max-width: 580px) {
+  .guide__links {grid-template-columns:minmax(0,1fr); gap:.4rem}
+  .guide__links a {min-height:3.15rem; padding:.8rem}
+}
+@media(prefers-reduced-motion:reduce) {
+  .lstrip__row {flex-wrap:wrap; justify-content:center; padding-inline:1rem; max-width:100%}
+}
+.br-photos picture {display:contents}

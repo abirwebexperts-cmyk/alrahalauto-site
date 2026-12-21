@@ -6,6 +6,7 @@ Edit  data/*.py and config below, then re-run. Upload /dist to public_html.
 """
 import os, re, shutil, html, json, datetime
 from data.services import SERVICES
+from data.service_guide import MAIN_GUIDE, BRANCH_GUIDE
 from data.enquiries import ARTICLE_SERVICES, BRAND_TOPICS
 from data.content import MODELS, BRANDS, POSTS, TESTIMONIALS, GENERAL_FAQ, GALLERY
 from data.areas import AREAS, AREA_SERVICES
@@ -424,10 +425,19 @@ LOGO_STRIP = [
  ("hyundai","Hyundai","Korean"),("kia","Kia","Korean"),("genesis","Genesis","Korean"),
 ]
 def logo_strip():
-    items = "".join(f'<li class="lstrip__item" title="{e(n)} service & repair"><img src="/assets/img/brands/logos/{slug}.svg" data-png="/assets/img/brands/logos/{slug}.png" alt="{e(n)}" decoding="async" width="160" height="64" onload="this.closest(\'.lstrip\').hidden=false" onerror="if(this.dataset.png){{this.src=this.dataset.png;delete this.dataset.png}}else{{this.closest(\'li\').remove()}}"></li>' for slug,n,g in LOGO_STRIP)
-    return f'''<section class="lstrip" aria-label="Brands we service" hidden>
- <div class="lstrip__track"><ul class="lstrip__row" role="list">{items}</ul><ul class="lstrip__row" role="list" aria-hidden="true">{items}</ul></div>
-</section>'''
+    # Only use approved marks from the existing strip. Missing logos use plain type.
+    items = []
+    for slug, name, _ in LOGO_STRIP:
+        path = f"assets/img/brands/logos/{slug}-strip-v1.webp"
+        if os.path.isfile(os.path.join(os.path.dirname(__file__), path)):
+            mark = f'<img src="/{path}" width="160" height="64" alt="{e(name)}" decoding="async" loading="lazy" fetchpriority="low">'
+        else:
+            mark = f'<span class="lstrip__name">{e(name)}</span>'
+        items.append(f'<li class="lstrip__item" title="{e(name)} service &amp; repair">{mark}</li>')
+    row = "".join(items)
+    return f"""<section class="lstrip" aria-label="Brands we service">
+ <div class="lstrip__track"><ul class="lstrip__row" role="list">{row}</ul><ul class="lstrip__row" role="list" aria-hidden="true">{row}</ul></div>
+</section>"""
 
 REGIONS = [
  ("British", ["Range Rover","Land Rover","Jaguar","Bentley","Rolls-Royce","MINI","Aston Martin"]),
@@ -448,6 +458,79 @@ def region_grid():
     return out
 
 HOME_SEO_INTRO = '<p class="vh">Al Rahal Auto Maintenance is a trusted, independent Range Rover and Land Rover garage in Sharjah with more than 25 years of experience. We are widely regarded as one of the best Range Rover garages in Sharjah for engine repair, gearbox and transmission, air suspension, brakes, diagnostics and periodic servicing, using dealer-level equipment and genuine parts. We also serve Range Rover and Land Rover owners across Dubai, Ajman, Umm Al Quwain, Ras Al Khaimah, Fujairah and Abu Dhabi with collection and delivery.</p>'
+def guide_assets(interactive=True):
+    assets = f'<link rel="stylesheet" href="/assets/css/service-guide.css?v={ASSET_VER}">'
+    if interactive:
+        assets += f'<script src="/assets/js/service-guide.js?v={ASSET_VER}" defer></script>'
+    return assets
+
+def service_guide(branch=False):
+    # Keep the first four links useful even if JS is unavailable.
+    def rows(key):
+        if branch:
+            topics = BRANCH_GUIDE.get(key, BRANCH_GUIDE[""])
+            vehicle = f"my {key}" if key else "my car"
+            return [(topic, wa(f"Hello Al Rahal Branch 1, I need help with {vehicle}. {topic}. My model and year are "))
+                    for topic in ("Dashboard warning", *topics, "AC blowing warm air")]
+        return [(title, f"/services/{service}/" + (key + "/" if key else ""))
+                for service, title in MAIN_GUIDE[key]]
+
+    if branch:
+        choices = [("", "All Branch 1 makes")] + [(make, make) for _, _, _, _, makes, _, _ in BRANCH_MAKES for make in makes]
+        label, workshop = "Choose your make", "Branch 1"
+        other, link = "Range Rover or Land Rover? Visit the main workshop", "/#service-guide"
+        instruction = "Choose a symptom to ask Branch 1 on WhatsApp."
+        attrs = ' target="_blank" rel="noopener"'
+    else:
+        choices = [("", "All models")] + [(m["slug"], m["name"]) for m in MODELS]
+        label, workshop = "Choose your model", "Main workshop"
+        other, link = "German, European or American car? Visit Branch 1", "/branch-1/#service-guide"
+        instruction = "Choose a symptom to see the relevant service."
+        attrs = ""
+    def option(key, title):
+        # Branch links share one WhatsApp destination. Only repeat their labels.
+        topics = [[label, None if branch else url] for label, url in rows(key)]
+        data = e(json.dumps(topics, ensure_ascii=False, separators=(",", ":")))
+        return f'<option value="{e(key)}" data-links="{data}">{e(title)}</option>'
+    options = "".join(option(key, title) for key, title in choices)
+    links = "".join(f'<a href="{e(url)}"{attrs}><span>{e(title)}</span>{I("wa" if branch else "arrow")}</a>'
+                    for title, url in rows(""))
+    return f"""<section class="guide wrap" id="service-guide" data-workshop="{workshop}" aria-labelledby="guide-title">
+ <div class="guide__vehicle">
+  <p>{workshop}</p>
+  <h2 id="guide-title">What have you noticed?</h2>
+  <label hidden>{label}<select>{options}</select></label>
+  <a href="{link}">{other} {I("arrow")}</a>
+ </div>
+ <div class="guide__topics">
+  <p>{instruction}</p>
+  <div class="guide__links">{links}</div>
+  <div class="guide__help"><a href="tel:+{CFG['phone_intl']}">{I('phone')} Call {CFG['phone']}</a>
+   <a href="{wa(f'Hello Al Rahal {workshop}, I would like advice about my car.')}" target="_blank" rel="noopener" data-ask>{I('wa')} Ask about another issue</a></div>
+  <span class="vh" role="status"></span>
+ </div>
+</section>"""
+
+def workshop_example(branch=False):
+    if branch:
+        image, alt = "/assets/img/gallery/bay-bmw-v1.webp", "BMW with its bonnet open in a Branch 1 service bay"
+        title = "A jolt when the gearbox shifts"
+        note = "Tell us whether it happens at the first shift in the morning, in slow traffic or when the car is warm. Share the make, model and year. We check the fault and explain the findings before you approve any work."
+        action = ask_link("Hello Al Rahal Branch 1, my car jolts when shifting. The make, model and year are ", "Ask about gear changes")
+        more = f'<a class="card__link" href="#location">Branch 1 directions {I("arrow")}</a>'
+    else:
+        image, alt = "/assets/img/gallery/gallery-03-web-v1.webp", "Range Rover front air suspension work"
+        title = "One corner sits low in the morning"
+        note = "A photo just after parking and another from the same angle in the morning can help show what changed. Tell us which corner drops and how long it takes. We check the air suspension for leaks before recommending parts."
+        action = ask_link("Hello Al Rahal, my Range Rover loses height while parked. My model and year are ", "Ask about suspension")
+        more = f'<a class="card__link" href="/services/air-suspension-repair/">Air suspension service {I("arrow")}</a>'
+    return f"""<div class="guide-example">
+ <img loading="lazy" decoding="async" src="{image}" alt="{alt}">
+ <div><p class="kicker">What to share with the workshop</p><h3>{title}</h3><p>{note}</p>
+ <div class="cta-inline">{action}{more}</div></div>
+</div>"""
+
+
 def build_home():
     feat = [s for s in SERVICES if s.get('featured')]
     svc_cards = "".join(service_card(s) for s in feat[:6])
@@ -483,6 +566,8 @@ def build_home():
  <a class="trust__item" href="{wa("Hello Al Rahal, I have a question for the main workshop about my car.")}" target="_blank" rel="noopener">{I("wa")}<div><strong>WhatsApp</strong><span><u>Ask the workshop</u></span></div></a>
 </div></section>
 
+{service_guide()}
+
 <section class="section" id="services"><div class="wrap">
  <div class="section-head reveal"><p class="kicker">Range Rover & Land Rover services</p><h2>Sharjah\u2019s trusted Range Rover garage — everything under one roof.</h2><p class="lede">As one of Sharjah\u2019s most experienced independent Range Rover and Land Rover garages, we handle everything from a scheduled service to a full engine rebuild. Tap a service to see what is included, the symptoms to watch for, and the answers owners ask us most.</p></div>
  <div class="grid grid--3 reveal">{svc_cards}</div>
@@ -517,6 +602,7 @@ def build_home():
   <div class="step"><h3>Approve each item</h3><p>Nothing is done without your approval. We show you the worn parts and explain what can wait.</p></div>
   <div class="step"><h3>Collect with confidence</h3><p>Road tested, cleaned, service record updated and warranty documented. Or we deliver it to your door.</p></div>
  </div>
+ {workshop_example()}
 </div></section>
 
 <section class="section brands-x"><div class="wrap">
@@ -546,7 +632,7 @@ def build_home():
 '''
     page("", f"Best Range Rover Garage in Sharjah | Land Rover Specialist | Al Rahal",
          f"Trusted Range Rover & Land Rover garage in Sharjah with 25+ years\u2019 experience. Dealer-level diagnostics, engine, gearbox & air suspension repair, genuine parts. Serving Sharjah, Dubai & Ajman. WhatsApp {CFG['phone']}.",
-         body, "/", schema=faq_schema)
+         body, "/", schema=faq_schema, head_extra=guide_assets())
 
 def build_services_index():
     cards = "".join(service_card(s) for s in SERVICES)
@@ -608,6 +694,10 @@ def build_models():
     page("models/", f"Range Rover & Land Rover Models Serviced | {CFG['name']}", "Specialist servicing and repair for Range Rover Vogue, Sport, Velar, Evoque, Defender, Discovery and Discovery Sport in "+CFG['city']+".", body, "/models/", breadcrumbs=[("Home","/"),("Models","/models/")], image="assets/img/hero/models-hero.jpg")
     for m in MODELS:
         svcs = "".join(f'<a class="card" href="/services/{s["slug"]}/{m["slug"]}/"><div class="card__body"><h3>{e(s["name"])}</h3><p>{e(s["short"])}</p><span class="card__link">{e(m["name"])} {e(s["name"].lower())} {I("arrow")}</span></div></a>' for s in SERVICES)
+        routes = "".join(
+            f'<li><a href="/services/{slug}/{m["slug"]}/"><span>{e(title)}</span>{I("arrow")}</a></li>'
+            for slug, title in MAIN_GUIDE[m["slug"]]
+        )
         issues = "".join(f'<li>{I("check")}<span>{e(i)}</span></li>' for i in m['issues'])
         faqs = [(f"How often should a {m['name']} be serviced?", f"Every 16,000 km or 12 months, with an interim oil change at 8,000 km recommended in Gulf conditions for the {m['engines'].split(',')[0]} and other engines fitted to the {m['name']}."),
                 (f"What are the most common {m['name']} problems?", f"On the {m['name']} we most often see {', '.join(x.lower() for x in m['issues'][:3])}. All are diagnosed and repaired in-house."),
@@ -615,14 +705,15 @@ def build_models():
         faq_html, faq_schema = faq_block(faqs)
         body = ctx_tags(None, m) + page_hero(f"{e(m['name'])} <br>specialist service & repair", e(m['intro']), [("Home","/"),("Models","/models/"),(m['name'], f"/models/{m['slug']}/")], f"assets/img/models/{m['slug']}.jpg")
         body += f'''<section class="section"><div class="wrap split">
-  <div class="prose"><h2>Known issues on the {e(m['name'])}</h2><p>These are the faults that bring {e(m['name'])} owners to us most often. Each has a proven, permanent repair.</p><ul class="checks" role="list">{issues}</ul>
+  <div class="prose"><h2>Known issues on the {e(m['name'])}</h2><p>These are the faults that bring {e(m['name'])} owners to us most often. We check the vehicle before recommending a repair.</p><ul class="checks" role="list">{issues}</ul>
    <p class="mt-6"><strong>Generations:</strong> {e(m['short'])} · <strong>Years:</strong> {e(m['years'])}<br><strong>Engines covered:</strong> {e(m['engines'])}</p>
+   <nav class="model-guide" aria-label="Find a service by symptom"><h3>What have you noticed?</h3><ul role="list">{routes}</ul></nav>
    <div class="cta-inline"><a data-bk-open class="btn btn--wa btn--lg" href="{wa(f"Hello Al Rahal, I have a {m['name']} and need help with: ")}" target="_blank" rel="noopener">{I("wa")} Book {e(m['name'].split('(')[0].strip())} service</a></div></div>
   <div class="card__media" style="border-radius:var(--radius-lg);aspect-ratio:4/5">{img(f"assets/img/models/{m['slug']}-detail.jpg", m['name']+" in the workshop")}</div>
  </div></section>
  <section class="section section--bone"><div class="wrap"><div class="section-head"><h2>Every service for the {e(m['name'])}</h2></div><div class="grid grid--3">{svcs}</div></div></section>
- <section class="section"><div class="wrap">{faq_html.replace('class="mt-7"','')}</div></section>''' + book_band(f"Book your {e(m['name'].split('(')[0].strip())} on WhatsApp")
-        page(f"models/{m['slug']}/", f"{m['name']} Specialist Sharjah & Dubai | {CFG['short']}", f"{m['name']} servicing, repair and known-issue fixes in {CFG['city']}: {', '.join(m['issues'][:3]).lower()}. Genuine parts, dealer diagnostics. WhatsApp {CFG['phone']}.", body, "/models/", schema=faq_schema, image=f"assets/img/models/{m['slug']}.jpg", breadcrumbs=[("Home","/"),("Models","/models/"),(m['name'], f"/models/{m['slug']}/")])
+ <section class="section"><div class="wrap">{faq_html.replace('class="mt-7"','')}</div></section>''' + book_band(f"Book your {e(m['name'].split('(')[0].strip())} on WhatsApp", question=f"Hello Al Rahal, I have a question about my {m['name']}.")
+        page(f"models/{m['slug']}/", f"{m['name']} Specialist Sharjah & Dubai | {CFG['short']}", f"{m['name']} servicing, repair and known-issue fixes in {CFG['city']}: {', '.join(m['issues'][:3]).lower()}. Genuine parts, dealer diagnostics. WhatsApp {CFG['phone']}.", body, "/models/", schema=faq_schema, image=f"assets/img/models/{m['slug']}.jpg", head_extra=guide_assets(interactive=False), breadcrumbs=[("Home","/"),("Models","/models/"),(m['name'], f"/models/{m['slug']}/")])
 
 def branch_brand(b):
     name = b["name"]
@@ -673,12 +764,16 @@ def build_blog():
     for i,p in enumerate(POSTS):
         d = datetime.date.fromisoformat(p['date']).strftime("%d %B %Y")
         post_faq_html, post_faq_schema = faq_block(p['faqs'], "Frequently asked questions") if p.get('faqs') else ("", None)
+        local_help = {
+            "range-rover-battery-drain-causes": '<h2>Battery going flat in Sharjah?</h2><p>Tell us how long the car was parked, when the battery was last changed and whether any accessories were recently fitted. Ask the main workshop about <a href="/services/electrical-repair/">electrical fault finding</a> or a <a href="/services/battery-replacement/">battery health check</a> before choosing a replacement.</p>',
+            "tdv6-timing-chain-warning-signs": '<h2>Hearing a rattle on startup?</h2><p>Share the model, year, mileage and any recording you already have with our Sharjah workshop. An <a href="/services/diagnostics/">inspection</a> helps identify the source of the noise and whether the engine needs a <a href="/services/timing-chain-replacement/">timing system check</a>.</p>',
+        }.get(p["slug"], "")
         related_services = [SV[key] for key in ARTICLE_SERVICES.get(p['slug'], ("diagnostics", "periodic-service"))]
         others = [x for x in POSTS if x is not p][:3]
         rel = "".join(post_card(x) for x in others)
         body = f'''<section class="page-hero"><div class="wrap">{crumbs([("Home","/"),("Blog","/blog/"),(p['title'], f"/blog/{p['slug']}/")])}<p class="kicker">{e(p['cat'])}</p><h1>{e(p['title'])}</h1><p class="meta"><time datetime="{p['date']}">{d}</time><span>{p['read']} min read</span><span>By the Al Rahal technical team</span></p></div></section>
 <section class="section"><div class="wrap with-aside">
- <article class="prose"><div class="post-hero">{img(f"assets/img/blog/{p['slug']}.jpg", p['title'], loading="eager")}</div>{p['body']}{post_faq_html}
+ <article class="prose"><div class="post-hero">{img(f"assets/img/blog/{p['slug']}.jpg", p['title'], loading="eager")}</div>{p['body']}{local_help}{post_faq_html}
   <div class="cta-inline"><a class="btn btn--wa btn--lg" href="{wa("Hello Al Rahal, I read your article \"" + p['title'] + "\" and would like advice about my car.")}" target="_blank" rel="noopener">{I("wa")} Ask an expert on WhatsApp</a></div></article>
  <aside class="aside"><div class="aside__box aside__box--dark"><h3>Worried about this on your car?</h3><p>Send a message or a short video of the symptom. We will tell you what to expect before you drive in.</p><a class="btn btn--wa" href="{wa("Hello Al Rahal, I would like advice about my Range Rover.")}" target="_blank" rel="noopener">{I("wa")} {CFG['phone']}</a></div>
   <div class="aside__box"><h3>Related services</h3><ul role="list">{"".join(f'<li><a href="/services/{s["slug"]}/">{e(s["name"])}<span>›</span></a></li>' for s in related_services)}</ul></div></aside>
@@ -688,13 +783,20 @@ def build_blog():
         page(f"blog/{p['slug']}/", f"{p['title']} | {CFG['short']}", p['excerpt'], body, "/blog/", schema=[schema, post_faq_schema] if post_faq_schema else schema, image=f"assets/img/blog/{p['slug']}.jpg", breadcrumbs=[("Home","/"),("Blog","/blog/"),(p['title'], f"/blog/{p['slug']}/")], kind="article")
 
 def build_about():
-    body = page_hero("Built by Land Rover technicians, for Land Rover owners", f"For more than {CFG['experience']} years Al Rahal Auto Maintenance Workshop has done one thing exceptionally well: keep Range Rovers and Land Rovers running as their designers intended.", [("Home","/"),("About","/about/")], "assets/img/about/about-hero.jpg")
+    # Use workshop photos until the dedicated About portraits are available.
+    def about_photo(filename, alt, fallback, fallback_alt):
+        path = f"assets/img/about/{filename}.jpg"
+        return (path, alt) if os.path.isfile(os.path.join(os.path.dirname(__file__), path)) else (fallback, fallback_alt)
+    about_bg, _ = about_photo("about-hero", "", "assets/img/gallery/bay-pair-v1.webp", "")
+    floor = about_photo("workshop", "Al Rahal workshop floor", "assets/img/gallery/bay-range-rover-v1.webp", "Range Rover on a workshop lift")
+    team = about_photo("founders", "Al Rahal founders", "assets/img/gallery/gallery-02-web-v1.webp", "Range Rover engine bay with the supercharger removed")
+    body = page_hero("Built by Land Rover technicians, for Land Rover owners", f"For more than {CFG['experience']} years Al Rahal Auto Maintenance Workshop has done one thing exceptionally well: keep Range Rovers and Land Rovers running as their designers intended.", [("Home","/"),("About","/about/")], about_bg)
     body += f'''<section class="section"><div class="wrap split">
  <div class="prose"><p class="kicker">Our story</p><h2>A workshop that grew out of a frustration.</h2>
   <p>Al Rahal Auto Maintenance Workshop was established to serve Land Rover owners to a higher standard of repair than the dealership provides, and at more competitive prices. We carry out all the same repairs and services as the dealer-owned workshops, with the benefits only an independent specialist can offer: honest advice, fair pricing and convenient scheduling.</p>
   <p>Located on Jabel Tarek Street in {e(CFG['city'])}, opposite the Cricket Stadium, our workshop is equipped with dealer-level diagnostic equipment, touchless wheel alignment and camera and radar calibration systems, alongside dedicated bays for engine, gearbox, air suspension, electrical and air-conditioning work.</p>
   <p>Our technicians have spent their careers inside Land Rover engine bays. We are not just the alternative to the dealer; we aim to be the workshop of choice for every Land Rover in the UAE.</p></div>
- <div class="card__media" style="border-radius:var(--radius-lg)">{img("assets/img/about/workshop.jpg", "Al Rahal workshop floor")}</div>
+ <div class="card__media" style="border-radius:var(--radius-lg)">{img(*floor)}</div>
 </div></section>
 <section class="section section--dark"><div class="wrap"><div class="stats">
  <div class="stat"><strong>{CFG['experience']}</strong><span>Years of Land Rover experience</span></div>
@@ -706,9 +808,9 @@ def build_about():
  <div class="prose"><p class="kicker">What we stand for</p><h2>The dealer's tools. A specialist's attention. Fair prices.</h2>
   <ul class="checks" role="list"><li>{I("check")}<span>Every fault diagnosed properly before any part is recommended</span></li><li>{I("check")}<span>A fixed price on WhatsApp before work begins</span></li><li>{I("check")}<span>Genuine Land Rover parts, or high-quality OE alternatives explained and agreed with you</span></li><li>{I("check")}<span>Photos of worn parts and every stage of the repair</span></li><li>{I("check")}<span>Road test and quality check before handover</span></li><li>{I("check")}<span>Written warranty on parts and labour</span></li></ul>
   <div class="cta-inline"><a data-bk-open class="btn btn--wa btn--lg" href="{wa("Hello Al Rahal, I would like to book a service.")}" target="_blank" rel="noopener">{I("wa")} Book on WhatsApp</a></div></div>
- <div class="card__media" style="border-radius:var(--radius-lg);aspect-ratio:4/5">{img("assets/img/about/founders.jpg", "Al Rahal technicians at work")}</div>
+ <div class="card__media" style="border-radius:var(--radius-lg);aspect-ratio:4/5">{img(*team)}</div>
 </div></section>''' + book_band()
-    page("about/", f"About Al Rahal | Range Rover Specialists in {CFG['city']}, {CFG['experience']} Years", f"Al Rahal Auto Maintenance Workshop, {CFG['city']}: more than {CFG['experience']} years of Range Rover and Land Rover service and repair with dealer-level diagnostics and genuine parts.", body, "/about/", image="assets/img/about/about-hero.jpg", breadcrumbs=[("Home","/"),("About","/about/")])
+    page("about/", f"About Al Rahal | Range Rover Specialists in {CFG['city']}, {CFG['experience']} Years", f"Al Rahal Auto Maintenance Workshop, {CFG['city']}: more than {CFG['experience']} years of Range Rover and Land Rover service and repair with dealer-level diagnostics and genuine parts.", body, "/about/", image=about_bg, breadcrumbs=[("Home","/"),("About","/about/")])
 
 def build_contact():
     card = f'''<div class="bk-card">
@@ -802,7 +904,24 @@ def build_misc():
     faq_html, faq_schema = faq_block(GENERAL_FAQ + [(q,a) for s in SERVICES[:6] for q,a in s['faqs'][:1]], "Everything owners ask us")
     body = page_hero("Frequently asked questions", "Honest answers about servicing, warranty, parts, pricing and booking.", [("Home","/"),("FAQ","/faq/")], "assets/img/hero/services-hero.jpg") + f'<section class="section"><div class="wrap">{faq_html.replace("class=\"mt-7\"","")}</div></section>' + book_band()
     page("faq/", f"Range Rover Servicing FAQ | {CFG['name']}", "Answers to the questions Range Rover and Land Rover owners ask most about servicing, warranty, genuine parts, pricing and booking at Al Rahal.", body, "/faq/", schema=faq_schema, breadcrumbs=[("Home","/"),("FAQ","/faq/")])
-    figs = "".join(f'<figure>{img(f"assets/img/gallery/{f}", c)}<figcaption>{e(c)}</figcaption></figure>' for f,c in GALLERY)
+    # Keep the shot list in content.py. Only reference available photos.
+    photos = []
+    for filename, caption in GALLERY:
+        for variant in (filename[:-4] + "-web-v1.webp", filename):
+            src = f"assets/img/gallery/{variant}"
+            if os.path.isfile(os.path.join(os.path.dirname(__file__), src)):
+                photos.append((src, caption))
+                break
+    photos.extend([
+        ("assets/brand/hero-home-900.07ec78f3.webp", "Main workshop on Jabel Tarek Street"),
+        ("assets/img/gallery/bay-range-rover-v1.webp", "Range Rover on a workshop lift"),
+        ("assets/img/gallery/bay-mercedes-v1.webp", "Mercedes-Benz SLR McLaren in the service bay"),
+        ("assets/img/gallery/bay-bmw-v1.webp", "BMW at Branch 1"),
+        ("assets/img/gallery/bay-pair-v1.webp", "Two generations of Range Rover"),
+        ("assets/img/gallery/bay-lift-v1.webp", "Inside the service bays"),
+        ("assets/img/branch/branch-1-front-960-v1.webp", "Branch 1 entrance"),
+    ])
+    figs = "".join(f'<figure>{img(path, caption)}<figcaption>{e(caption)}</figcaption></figure>' for path, caption in photos)
     body = page_hero("Inside the workshop", "A look at the facility, the equipment and the work.", [("Home","/"),("Gallery","/gallery/")], "assets/img/hero/models-hero.jpg") + f'<section class="section"><div class="wrap"><div class="gallery">{figs}</div></div></section>' + book_band()
     page("gallery/", f"Workshop Gallery | {CFG['name']}", "Photos from inside Al Rahal Auto Maintenance: Range Rover engine rebuilds, air suspension, diagnostics, detailing and the customer lounge.", body, "/gallery/", breadcrumbs=[("Home","/"),("Gallery","/gallery/")])
     body = page_hero("Privacy policy", "How this website handles your information.", [("Home","/"),("Privacy","/privacy/")], "assets/img/hero/contact-hero.jpg") + f'''<section class="section"><div class="wrap prose"><p>This website does not store personal information. Contact and booking forms open WhatsApp on your device with the details you entered; nothing is saved on our servers. We may use Google Analytics to understand which pages are visited. You can contact us at {CFG['email']} to ask any question about your data.</p><p>For a privacy question, <a href="{wa("Hello Al Rahal, I have a privacy question.")}" target="_blank" rel="noopener">ask us on WhatsApp</a>.</p><p>Last updated {TODAY}.</p></div></section>'''
@@ -1062,8 +1181,14 @@ def _build_branch_page():
     body = f'''<span hidden data-page-branch="Branch 1"></span>
 <section class="hero">
  <div class="hero__media br-photos">
-  <img src="{BRANCH_HERO_IMG}" onerror="this.onerror=null;this.src='{BRANCH_HERO_FALLBACK}'" alt="Al Rahal Auto Maintenance Branch 1 workshop on Jabel Tarek Street, Sharjah" width="1920" height="1080" loading="eager" fetchpriority="high" decoding="async">
-  <img class="br-photos__front" src="{BRANCH_HERO_FRONT}" alt="" width="1920" height="1080" fetchpriority="low" decoding="async" hidden>
+  <picture>
+   <source type="image/webp" media="(max-width: 760px)" srcset="/assets/img/branch/branch-1-side-960-v1.webp">
+   <img src="{BRANCH_HERO_IMG}" onerror="this.onerror=null;this.previousElementSibling.remove();this.src='{BRANCH_HERO_FALLBACK}'" alt="Al Rahal Auto Maintenance Branch 1 workshop on Jabel Tarek Street, Sharjah" width="1920" height="1080" loading="eager" fetchpriority="high" decoding="async">
+  </picture>
+  <picture>
+   <source type="image/webp" media="(max-width: 760px)" srcset="/assets/img/branch/branch-1-front-960-v1.webp">
+   <img class="br-photos__front" src="{BRANCH_HERO_FRONT}" alt="" width="1920" height="1080" fetchpriority="low" decoding="async" hidden>
+  </picture>
  </div>
  <div class="br-photo-controls" role="group" aria-label="Branch 1 workshop photos" hidden>
   <button type="button" class="br-photo-toggle" aria-label="Pause photo rotation">{I("pause","br-pause")}{I("play","br-play")}</button>
@@ -1086,6 +1211,8 @@ def _build_branch_page():
  <div class="trust__item">{I("shield")}<div><strong>Genuine parts</strong><span>With written warranty</span></div></div>
  <div class="trust__item">{I("wa")}<div><strong>Fixed price</strong><span>Confirmed on WhatsApp first</span></div></div>
 </div></section>
+
+{service_guide(branch=True)}
 
 <section class="section" id="makes"><div class="wrap">
  <div class="section-head reveal"><p class="kicker">Makes we service at Branch 1</p><h2>From Mercedes-Benz and BMW to Tahoes and Escalades.</h2><p class="lede">Choose your make to start a booking with it already selected, or read what we typically fix on each.</p></div>
@@ -1123,6 +1250,7 @@ def _build_branch_page():
   <div class="step"><h3>Approve each item</h3><p>Nothing is done without your approval. We show you the worn parts and explain what can wait.</p></div>
   <div class="step"><h3>Collect with confidence</h3><p>Road tested, cleaned and covered by a written warranty. Or we deliver it to your door.</p></div>
  </div>
+ {workshop_example(branch=True)}
 </div></section>
 
 
@@ -1146,7 +1274,7 @@ def _build_branch_page():
     branch_schema = {"@context":"https://schema.org","@type":"AutoRepair","@id":CFG['url']+BRANCH_URL+"#branch","name":BRANCH_NAME,
       "alternateName":["Al Rahal Branch 1","Al Rahal Auto Maintenance Branch 1 Sharjah"],
       "description":"Al Rahal Auto Maintenance Branch 1 in Sharjah services and repairs German, European, American and luxury cars, including Mercedes-Benz, AMG, BMW, MINI, Audi, Porsche, Volkswagen, Chevrolet, GMC, Cadillac, Ford, Jeep, Dodge, Ram, Bentley, Rolls-Royce and Maserati.",
-      "url":CFG['url']+BRANCH_URL,"telephone":"+"+CFG['phone_intl'],"email":CFG['email'],"priceRange":"$$","image":CFG['url']+"/assets/brand/hero-home-1871.07ec78f3.jpg",
+      "url":CFG['url']+BRANCH_URL,"telephone":"+"+CFG['phone_intl'],"email":CFG['email'],"priceRange":"$$","image":CFG['url']+BRANCH_HERO_FRONT,
       "address":lb.get("address"),"geo":{"@type":"GeoCoordinates","latitude":CFG['branch1_lat'],"longitude":CFG['branch1_lng']},"hasMap":CFG['branch1_maps'],"openingHoursSpecification":lb.get("openingHoursSpecification"),
       "parentOrganization":{"@id":CFG['url']+"/#business"},"areaServed":[{"@type":"City","name":c} for c in ["Sharjah","Dubai","Ajman"]],
       "contactPoint":[{"@type":"ContactPoint","contactType":"customer service","telephone":"+"+CFG['phone_intl'],"url":f"https://wa.me/{CFG['phone_intl']}","areaServed":"AE","availableLanguage":["English","Arabic"]},{"@type":"ContactPoint","contactType":"customer service","telephone":"+"+CFG['branch1_phone_intl'],"areaServed":"AE","availableLanguage":["English","Arabic"]}],
@@ -1154,8 +1282,8 @@ def _build_branch_page():
       "hasOfferCatalog":{"@type":"OfferCatalog","name":"Branch 1 services","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":t,"description":d}} for _,t,d in BRANCH_SERVICES]}}
     page("branch-1/", "Mercedes, BMW, Porsche & American Car Garage | Al Rahal Sharjah",
          "Al Rahal Branch 1, Sharjah: Mercedes-Benz, BMW, Audi, Porsche, VW, Tahoe, Yukon and Escalade specialists. Dealer-level diagnostics, fixed price on WhatsApp.",
-         body, BRANCH_URL, schema=[branch_schema, faq_schema], image="assets/brand/hero-home-1871.07ec78f3.jpg",
-         html_attrs=b1_html_attrs(), head_extra=b1_head_extra() + f'''
+         body, BRANCH_URL, schema=[branch_schema, faq_schema], image=BRANCH_HERO_FRONT.lstrip("/"),
+         html_attrs=b1_html_attrs(), head_extra=b1_head_extra() + guide_assets() + f'''
 <link rel="stylesheet" href="/assets/css/branch-hero.css?v={ASSET_VER}">
 <script src="/assets/js/branch-hero.js?v={ASSET_VER}" defer></script>''',
          breadcrumbs=[("Home","/"),("Branch 1",BRANCH_URL)])
