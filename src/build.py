@@ -923,7 +923,14 @@ def build_misc():
     ])
     figs = "".join(f'<figure>{img(path, caption)}<figcaption>{e(caption)}</figcaption></figure>' for path, caption in photos)
     body = page_hero("Inside the workshop", "A look at the facility, the equipment and the work.", [("Home","/"),("Gallery","/gallery/")], "assets/img/hero/models-hero.jpg") + f'<section class="section"><div class="wrap"><div class="gallery">{figs}</div></div></section>' + book_band()
-    page("gallery/", f"Workshop Gallery | {CFG['name']}", "Photos from inside Al Rahal Auto Maintenance: Range Rover engine rebuilds, air suspension, diagnostics, detailing and the customer lounge.", body, "/gallery/", breadcrumbs=[("Home","/"),("Gallery","/gallery/")])
+    page("gallery/", f"Workshop Gallery | {CFG['name']}", "Photos from inside Al Rahal Auto Maintenance: Range Rover engine rebuilds, air suspension, diagnostics, detailing and the customer lounge.", body, "/gallery/", breadcrumbs=[("Home","/"),("Gallery","/gallery/")],
+         # A two-column feature would otherwise create a second 14rem track on phones.
+         head_extra="""<style>
+@media (max-width: 33rem) {
+  .gallery {grid-template-columns:minmax(0,1fr)}
+  .gallery figure:nth-child(5n+1) {grid-column:auto; grid-row:auto}
+}
+</style>""")
     body = page_hero("Privacy policy", "How this website handles your information.", [("Home","/"),("Privacy","/privacy/")], "assets/img/hero/contact-hero.jpg") + f'''<section class="section"><div class="wrap prose"><p>This website does not store personal information. Contact and booking forms open WhatsApp on your device with the details you entered; nothing is saved on our servers. We may use Google Analytics to understand which pages are visited. You can contact us at {CFG['email']} to ask any question about your data.</p><p>For a privacy question, <a href="{wa("Hello Al Rahal, I have a privacy question.")}" target="_blank" rel="noopener">ask us on WhatsApp</a>.</p><p>Last updated {TODAY}.</p></div></section>'''
     page("privacy/", f"Privacy Policy | {CFG['name']}", "Privacy policy for the Al Rahal Auto Maintenance website.", body, "/privacy/", breadcrumbs=[("Home","/"),("Privacy","/privacy/")])
     # 404
