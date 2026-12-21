@@ -74,12 +74,17 @@
 }
 
 /* Main workshop: keep the service bays centred behind the existing overlays. */
+.home-photos { overflow: clip; }
+/* The shared fallback rule raises the exterior to layer 1. Keep the fade above it. */
 .home-photos .br-photos__front {
+  z-index: 2;
   object-position: 50% 54%;
   transform: scale(1.07);
 }
+.home-photos::after { z-index: 3; }
 @media (min-width: 1000px) {
   .home-photos::before {
+    z-index: 4;
     background: linear-gradient(90deg, rgb(12 22 26 / 26%) 0%, rgb(12 22 26 / 48%) 43%, transparent 78%);
   }
 }
