@@ -320,7 +320,7 @@ def page(path, title, desc, body, current="/", schema=None, image="assets/brand/
     language = 'lang="en"'
     if lang == "ar":
         language = 'lang="ar" dir="rtl"'
-        page_header = ar.localize(page_header).replace(f"WhatsApp {CFG['phone']}", f'واتساب <bdi dir="ltr">{CFG["phone"]}</bdi>')
+        page_header = ar.localize(page_header).replace(f" {CFG['phone']}</a>", f' <bdi dir="ltr">{CFG["phone"]}</bdi></a>')
         page_footer = ar.localize(page_footer).replace(f"© {TODAY[:4]} {CFG['name']} Workshop. All rights reserved.", f"© {TODAY[:4]} الرحال لصيانة السيارات. جميع الحقوق محفوظة.")
         page_footer = page_footer.replace(f"</small>{CFG['phone']}", f'</small><bdi dir="ltr">{CFG["phone"]}</bdi>')
     stamp = BUILD_STAMP

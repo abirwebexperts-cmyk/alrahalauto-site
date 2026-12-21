@@ -39,9 +39,26 @@
   const dialog = document.getElementById('bookDialog');
   const error = dialog.querySelector('[data-error]');
   const toggle = document.querySelector('.br-photo-toggle');
+  function localizePreview(key, value) {
+    const choice = name => dialog.querySelector('[name="' + name + '"]:checked + span')?.textContent;
+    const selected = name => dialog.querySelector('select[name="' + name + '"]')?.selectedOptions[0]?.textContent;
+    if (key === 'Branch') value.textContent = 'الفرع الأول';
+    if (key === 'Vehicle') value.textContent = selected('Vehicle') + ' ' + selected('Year');
+    if (key === 'Service') value.textContent = selected('Service');
+    if (key === 'Drop-off') value.textContent = choice('Drop-off');
+    if (key === 'Waiting at workshop') value.textContent = 'نعم';
+    if (key === 'Mobile' || key === 'Plate') value.dir = 'ltr';
+    if (key === 'Preferred') {
+      const date = new Date(dialog.querySelector('[name="Date"]').value + 'T12:00:00');
+      value.textContent = date.toLocaleDateString('ar-AE', {
+        weekday:'long', day:'numeric', month:'long', year:'numeric', calendar:'gregory'
+      }) + '، ' + choice('Time');
+    }
+  }
   function translate() {
     document.querySelectorAll('[data-hours-status] b, [data-summary] b').forEach(el => {
       const value = labels[el.textContent];
+      if (value && el.closest('[data-summary]')) localizePreview(el.textContent, el.nextElementSibling);
       if (value) el.textContent = value;
     });
     const label = labels[toggle.getAttribute('aria-label')];
