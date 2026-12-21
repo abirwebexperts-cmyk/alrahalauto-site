@@ -72,3 +72,17 @@
 @media (prefers-reduced-motion: reduce) {
   .br-photos__front { transition: none; }
 }
+
+/* Main workshop: keep the service bays centred behind the existing overlays. */
+.home-photos .br-photos__front {
+  object-position: 50% 54%;
+  transform: scale(1.07);
+}
+@media (min-width: 1000px) {
+  .home-photos::before {
+    background: linear-gradient(90deg, rgb(12 22 26 / 26%) 0%, rgb(12 22 26 / 48%) 43%, transparent 78%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-photos .br-photos__front, .home-photos::before { transition-duration: .85s; }
+}

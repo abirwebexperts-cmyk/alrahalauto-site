@@ -531,6 +531,20 @@ def workshop_example(branch=False):
 </div>"""
 
 
+def hero_assets():
+    return f'''
+<link rel="stylesheet" href="/assets/css/branch-hero.css?v={ASSET_VER}">
+<script src="/assets/js/branch-hero.js?v={ASSET_VER}" defer></script>'''
+
+
+def hero_controls(workshop, first, second):
+    return f''' <div class="br-photo-controls" role="group" aria-label="{e(workshop)} photos" hidden>
+  <button type="button" class="br-photo-toggle" aria-label="Pause photo rotation">{I("pause","br-pause")}{I("play","br-play")}</button>
+  <button type="button" data-photo="side" aria-label="Show {e(first)}" aria-pressed="true"></button>
+  <button type="button" data-photo="front" aria-label="Show {e(second)}" aria-pressed="false"></button>
+ </div>'''
+
+
 def build_home():
     feat = [s for s in SERVICES if s.get('featured')]
     svc_cards = "".join(service_card(s) for s in feat[:6])
@@ -542,12 +556,14 @@ def build_home():
     marquee = "".join(f'<span>{e(s["name"])}<i></i></span>' for s in SERVICES[:12])
     body = f'''
 <section class="hero">
- <div class="hero__media">
+ <div class="hero__media br-photos home-photos" data-interval="3000">
   <picture>
    <source type="image/webp" srcset="/assets/brand/hero-home-900.07ec78f3.webp 900w, /assets/brand/hero-home-1400.07ec78f3.webp 1400w, /assets/brand/hero-home-1871.07ec78f3.webp 1870w" sizes="100vw">
    <img src="/assets/brand/hero-home-1400.07ec78f3.jpg" srcset="/assets/brand/hero-home-900.07ec78f3.jpg 900w, /assets/brand/hero-home-1400.07ec78f3.jpg 1400w, /assets/brand/hero-home-1871.07ec78f3.jpg 1870w" sizes="100vw" alt="Al Rahal Auto Maintenance Workshop in Sharjah at dusk, with Range Rovers parked outside" width="1871" height="840" loading="eager" fetchpriority="high" decoding="async" data-fallback>
   </picture>
+  <img class="br-photos__front" src="/assets/img/hero/main-workshop-interior-eb6c73cf.webp" alt="Range Rovers in the main workshop service bays" width="1200" height="628" fetchpriority="low" decoding="async" hidden>
  </div>
+{hero_controls("Main workshop", "workshop exterior", "workshop interior")}
  <div class="wrap hero__inner">
   <p class="hero__eyebrow"><span class="hero__rule"></span>Independent Range Rover &amp; Land Rover specialists<span class="hero__dot"></span>{e(CFG['city'])}</p>
   <h1 class="hero__title">Your Range Rover, <br><em>cared for</em> by people <br>who know it best.</h1>
@@ -632,7 +648,7 @@ def build_home():
 '''
     page("", f"Best Range Rover Garage in Sharjah | Land Rover Specialist | Al Rahal",
          f"Trusted Range Rover & Land Rover garage in Sharjah with 25+ years\u2019 experience. Dealer-level diagnostics, engine, gearbox & air suspension repair, genuine parts. Serving Sharjah, Dubai & Ajman. WhatsApp {CFG['phone']}.",
-         body, "/", schema=faq_schema, head_extra=guide_assets())
+         body, "/", schema=faq_schema, head_extra=guide_assets() + hero_assets())
 
 def build_services_index():
     cards = "".join(service_card(s) for s in SERVICES)
@@ -1197,11 +1213,7 @@ def _build_branch_page():
    <img class="br-photos__front" src="{BRANCH_HERO_FRONT}" alt="" width="1920" height="1080" fetchpriority="low" decoding="async" hidden>
   </picture>
  </div>
- <div class="br-photo-controls" role="group" aria-label="Branch 1 workshop photos" hidden>
-  <button type="button" class="br-photo-toggle" aria-label="Pause photo rotation">{I("pause","br-pause")}{I("play","br-play")}</button>
-  <button type="button" data-photo="side" aria-label="Show angled workshop view" aria-pressed="true"></button>
-  <button type="button" data-photo="front" aria-label="Show front workshop view" aria-pressed="false"></button>
- </div>
+{hero_controls("Branch 1 workshop", "angled workshop view", "front workshop view")}
  <div class="wrap hero__inner">
   <p class="hero__eyebrow"><span class="hero__rule"></span>Al Rahal Auto Maintenance – Branch 1<span class="hero__dot"></span>Now open in {e(CFG['city'])}</p>
   <h1 class="hero__title">German, European <br>&amp; American cars, <br><em>serviced properly.</em></h1>
@@ -1290,9 +1302,7 @@ def _build_branch_page():
     page("branch-1/", "Mercedes, BMW, Porsche & American Car Garage | Al Rahal Sharjah",
          "Al Rahal Branch 1, Sharjah: Mercedes-Benz, BMW, Audi, Porsche, VW, Tahoe, Yukon and Escalade specialists. Dealer-level diagnostics, fixed price on WhatsApp.",
          body, BRANCH_URL, schema=[branch_schema, faq_schema], image=BRANCH_HERO_FRONT.lstrip("/"),
-         html_attrs=b1_html_attrs(), head_extra=b1_head_extra() + guide_assets() + f'''
-<link rel="stylesheet" href="/assets/css/branch-hero.css?v={ASSET_VER}">
-<script src="/assets/js/branch-hero.js?v={ASSET_VER}" defer></script>''',
+         html_attrs=b1_html_attrs(), head_extra=b1_head_extra() + guide_assets() + hero_assets(),
          breadcrumbs=[("Home","/"),("Branch 1",BRANCH_URL)])
 
 

@@ -1,5 +1,6 @@
 (() => {
   const photos = document.querySelector('.br-photos');
+  const interval = Number(photos.dataset.interval) || 6000;
   const front = photos.querySelector('.br-photos__front');
   const controls = document.querySelector('.br-photo-controls');
   const toggle = controls.querySelector('.br-photo-toggle');
@@ -19,7 +20,7 @@
   function schedule() {
     clearInterval(timer);
     if (visible && !document.hidden && !paused) {
-      timer = setInterval(() => showFront(!photos.classList.contains('is-front')), 6000);
+      timer = setInterval(() => showFront(!photos.classList.contains('is-front')), interval);
     }
   }
 
