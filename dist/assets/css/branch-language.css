@@ -1,0 +1,44 @@
+/* The switch sits in the existing space above the hero copy. */
+.branch-language {
+  position:absolute;
+  z-index:3;
+  inset-block-start:.25rem;
+  inset-inline-end:max(1.25rem, (100% - 1240px) / 2);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding-inline:1rem;
+  border:1px solid rgb(244 242 236 / 42%);
+  border-radius:99px;
+  color:var(--ivory);
+  background:rgb(15 32 29 / 86%);
+  font-weight:700;
+  line-height:1.25;
+}
+.branch-language:is(:hover,:focus-visible) {border-color:var(--bronze-2); color:var(--bronze-2)}
+html[lang="ar"] :is(h1,h2,h3,h4,.hero__eyebrow,.kicker,.guide__vehicle>p,.bk__steps li,.bk__kicker,.ft__col h4,.btn,.br-sticky a) {letter-spacing:normal;line-height:1.45}
+html[lang="ar"] .hero__title {font-size:clamp(2rem,1.25rem + 3.2vw,4.2rem);line-height:1.38}
+html[lang="ar"] .hero__title em {font-style:normal}
+html[lang="ar"] :is(.hero__lede,.card__body p,.faq p,.lede,.guide__topics p) {line-height:1.85}
+html[lang="ar"] :is(.hero__eyebrow,.kicker,.guide__vehicle>p) {font-size:1rem}
+html[lang="ar"] :is(.field,.bk__step,.form__row,.bk__form,.bk__summary span,.bk__slots,.bk__foot,.bk__head>div) {min-inline-size:0}
+html[lang="ar"] :is(.bk__foot,.hero__actions) {flex-wrap:wrap}
+html[lang="ar"] :is(.bk__summary span,.field,.guide__links a) {overflow-wrap:anywhere}
+html[lang="ar"] .bk__summary div {grid-template-columns:5rem minmax(0,1fr)}
+html[lang="ar"] :is(input[type="tel"],input[type="date"],a[href^="mailto:"],.ft__contact-row small + bdi) {direction:ltr;unicode-bidi:isolate}
+html[lang="ar"] .field select {max-inline-size:100%;text-overflow:ellipsis}
+html[lang="ar"] :is(.btn--wa,.hero__actions a) {white-space:normal}
+html[lang="ar"] .br-location .card__media {aspect-ratio:16/9;border-radius:var(--radius-lg)}
+html[lang="ar"] .guide__vehicle a svg, html[lang="ar"] [data-bk-next] svg {transform:scaleX(-1)}
+@media (min-width:1000px) {
+  html[lang="ar"] .hero__media::after,html[lang="ar"] .br-photos::before {transform:scaleX(-1)}
+  html[lang="ar"] .hero__inner::before {transform:scaleX(-1)}
+}
+@media (max-width:640px) {
+  html[lang="ar"] .hero__title br {display:none}
+  html[lang="ar"] .hero__eyebrow {font-size:.9rem}
+  html[lang="ar"] .bk__foot .btn {font-size:1rem;padding-inline:.7rem}
+  html[lang="ar"] .bk__foot [data-bk-send] {flex:2}
+  html[lang="ar"] .hero__actions .btn {padding-inline:1.15rem}
+}

@@ -5,6 +5,8 @@ Run:  python3 build.py      →  writes plain HTML into ../dist/
 Edit  data/*.py and config below, then re-run. Upload /dist to public_html.
 """
 import os, re, shutil, html, json, datetime
+from data import arabic as ar
+from data.sharjah import VISITS
 from data.services import SERVICES
 from data.service_guide import MAIN_GUIDE, BRANCH_GUIDE
 from data.enquiries import ARTICLE_SERVICES, BRAND_TOPICS
@@ -300,7 +302,7 @@ def fit_desc(d, limit=158):
         if i > 90: return cut[:i].rstrip(",;") + ("." if sep != ". " and not cut[:i].endswith(".") else ".") if sep!=". " else cut[:i+1]
     return cut.rstrip() + "…"
 
-def page(path, title, desc, body, current="/", schema=None, image="assets/brand/hero-home-1871.07ec78f3.jpg", breadcrumbs=None, kind="website", html_attrs="", head_extra=""):
+def page(path, title, desc, body, current="/", schema=None, image="assets/brand/hero-home-1871.07ec78f3.jpg", breadcrumbs=None, kind="website", html_attrs="", head_extra="", lang="en"):
     """Write one HTML page. path like 'services/x/' → dist/services/x/index.html"""
     canonical = CFG['url'] + "/" + path
     title = fit_title(title); desc = fit_desc(desc)
@@ -314,9 +316,16 @@ def page(path, title, desc, body, current="/", schema=None, image="assets/brand/
     ads_attr += f' data-ga4="{CFG["ga4_id"]}"' if CFG.get("ga4_id") and CFG.get("ga_id") else ""
     ga4_line = f'gtag("config","{CFG["ga4_id"]}");' if CFG.get("ga4_id") else ""
     ga = f'<script async src="https://www.googletagmanager.com/gtag/js?id={CFG["ga_id"]}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{CFG["ga_id"]}");{ga4_line}</script>' if CFG['ga_id'] else ""
+    page_header, page_footer = header(current), footer()
+    language = 'lang="en"'
+    if lang == "ar":
+        language = 'lang="ar" dir="rtl"'
+        page_header = ar.localize(page_header).replace(f"WhatsApp {CFG['phone']}", f'واتساب <bdi dir="ltr">{CFG["phone"]}</bdi>')
+        page_footer = ar.localize(page_footer).replace(f"© {TODAY[:4]} {CFG['name']} Workshop. All rights reserved.", f"© {TODAY[:4]} الرحال لصيانة السيارات. جميع الحقوق محفوظة.")
+        page_footer = page_footer.replace(f"</small>{CFG['phone']}", f'</small><bdi dir="ltr">{CFG["phone"]}</bdi>')
     stamp = BUILD_STAMP
     doc = f'''<!DOCTYPE html>
-<html lang="en" data-wa="{PAGE_CTX['wa_id']}"{ads_attr}{html_attrs}>
+<html {language} data-wa="{PAGE_CTX['wa_id']}"{ads_attr}{html_attrs}>
 <head>
 <meta charset="utf-8">
 <!-- build {stamp} -->
@@ -336,11 +345,11 @@ def page(path, title, desc, body, current="/", schema=None, image="assets/brand/
 {ld}{ga}{head_extra}
 </head>
 <body id="top">
-{header(current)}
+{page_header}
 <main id="main">
 {body}
 </main>
-{footer()}
+{page_footer}
 </body></html>'''
     d = os.path.join(OUT, path)
     os.makedirs(d, exist_ok=True)
@@ -866,17 +875,27 @@ def build_areas():
         near_block = ('<h2>Nearby areas</h2><div class="tags">'+near_html+'</div>') if near else ''
         svcs = "".join(f'<a class="card" href="/locations/{a["slug"]}/{sv}/"><div class="card__body"><h3>{e(SV[sv]["name"])}</h3><p>{e(SV[sv]["short"])}</p><span class="card__link">{e(SV[sv]["name"])} in {e(a["name"])} {I("arrow")}</span></div></a>' for sv in AREA_SERVICES)
         allsvc = "".join(f'<a href="/services/{x["slug"]}/">{e(x["name"])}</a>' for x in SERVICES)
-        dist = "Our workshop is located here." if a['km']==0 else f"About {a['km']} km / {a['mins']} minutes from our Sharjah workshop."
+        is_sharjah = a["slug"] == "sharjah"
+        dist = "Jabel Tarek Street, opposite Sharjah Cricket Stadium." if is_sharjah else f"About {a['km']} km / {a['mins']} minutes from our Sharjah workshop."
         collect = "Collection and delivery available." if a['km']<=60 else "Collection by recovery transport can be arranged for non-running vehicles."
         faqs=[(f"Do you offer Range Rover collection and delivery in {a['name']}?", ("Yes. " if a['km']<=60 else "For larger repairs, yes. ")+f"Message us on WhatsApp with your location in {a['name']} and we will confirm a collection time and a fixed price for the service."),
               (f"How far is Al Rahal from {a['name']}?", dist+" We are on Jabel Tarek Street, opposite Sharjah Cricket Stadium."),
               (f"Which Range Rover services are most common for {a['name']} owners?", a['local']),
               (f"Is an independent specialist in Sharjah worth it for a {a['name']} owner?", "Owners choose us over the dealer for dealer-level diagnostics, genuine parts, a written warranty and considerably lower labour rates, with photos and approvals on WhatsApp so there are no surprises.")]
+        arrival = ""
+        if is_sharjah:
+            faqs[1:3] = [
+                ("Where do I bring my Range Rover in Sharjah?", "Use the main Al Rahal workshop on Jabel Tarek Street, opposite Sharjah Cricket Stadium. Look for the dark fascia with gold lettering."),
+                ("Which entrance is for German, European and American cars?", "Use Branch 1 on the same street. Look for the yellow letters on the light-coloured frontage and the Branch 1 sign."),
+            ]
+            arrival = f'''<h2>Two entrances on Jabel Tarek Street</h2>
+  <p>For a Range Rover or Land Rover, look for the dark sign with gold lettering opposite Sharjah Cricket Stadium. <a href="/gallery/">See the workshop entrances</a> or <a href="/#service-guide">find a service by model and symptom</a>.</p>
+  <p>For German, European and American cars, use the yellow sign at <a href="/branch-1/#location">Branch 1</a>. <a href="{BRANCH_AR}" lang="ar" dir="rtl">خدمات الفرع الأول بالعربية</a></p>'''
         faq_html, faq_schema = faq_block(faqs)
         body = page_hero(f"Range Rover &amp; Land Rover specialist for <br>{e(a['name'])}", e(a['intro']), [("Home","/"),("Areas","/locations/"),(a['name'], f"/locations/{a['slug']}/")], "assets/brand/hero-home-1400.07ec78f3.jpg")
         body += f'''<section class="section"><div class="wrap with-aside">
  <article class="prose">
-  <h2>Range Rover servicing for {e(a['name'])} owners</h2><p>{e(a['local'])}</p>
+  {arrival}<h2>Range Rover servicing for {e(a['name'])} owners</h2><p>{e(a['local'])}</p>
   <p>{dist} {collect} Every job starts with a proper diagnosis and a fixed price on WhatsApp, uses genuine or OE-equivalent parts, and carries a written warranty.</p>
   <h2>Why {e(a['name'])} owners choose Al Rahal</h2>{checks(["Dealer-level Land Rover diagnostics (Pathfinder & SDD)","Engines, gearboxes and air suspension rebuilt in-house","Fixed price and photos of every stage on WhatsApp","Genuine parts with a written warranty","More than 25 years of Land Rover experience","Saturday to Thursday, 8 AM – 1 PM and 4 PM – 9 PM"])}
   {faq_html}
@@ -890,18 +909,29 @@ def build_areas():
  </aside>
 </div></section>
 <section class="section section--bone"><div class="wrap"><div class="section-head"><h2>Specialist services for {e(a['name'])}</h2></div><div class="grid grid--3">{svcs}</div></div></section>''' + book_band(f"Book your Range Rover service from {e(a['name'])}", question=f"Hello Al Rahal, I am in {a['name']} and have a question about my car.")
-        page(f"locations/{a['slug']}/", f"Range Rover Specialist {a['name']} | Service & Repair | {CFG['short']}", f"Range Rover and Land Rover service, repair and diagnostics for {a['name']} owners. {dist} {collect} Fixed prices on WhatsApp {CFG['phone']}.", body, "/locations/", schema=faq_schema, breadcrumbs=[("Home","/"),("Areas","/locations/"),(a['name'], f"/locations/{a['slug']}/")])
+        page(f"locations/{a['slug']}/", f"Range Rover Specialist {a['name']} | Service & Repair | {CFG['short']}", "Find Al Rahal opposite Sharjah Cricket Stadium. Choose the main workshop for Range Rover and Land Rover or Branch 1 for German, European and American cars." if is_sharjah else f"Range Rover and Land Rover service, repair and diagnostics for {a['name']} owners. {dist} {collect} Fixed prices on WhatsApp {CFG['phone']}.", body, "/locations/", schema=faq_schema, breadcrumbs=[("Home","/"),("Areas","/locations/"),(a['name'], f"/locations/{a['slug']}/")])
         for sv in AREA_SERVICES:
             s_ = SV[sv]
             bcs=[("Home","/"),("Areas","/locations/"),(a['name'], f"/locations/{a['slug']}/"),(s_['name'], f"/locations/{a['slug']}/{sv}/")]
             faqs2=[(f"Can you collect my Range Rover from {a['name']} for {s_['name'].lower()}?", ("Yes, collection and delivery is available. " if a['km']<=60 else "For this repair we can arrange recovery transport. ")+"Message us on WhatsApp to confirm a time and a fixed price.")]+s_['faqs'][:2]
+            title = f"Range Rover {s_['name']} {a['name']} | {CFG['short']}"
+            description = f"Range Rover {s_['name'].lower()} for {a['name']} owners. {dist} {collect} Genuine parts, written warranty, fixed price on WhatsApp {CFG['phone']}."
+            opening = f"<p>{e(a['intro'])}</p>"
+            local_note = f"<h2>{e(s_['name'])} — what {e(a['name'])} owners should know</h2><p>{e(a['local'])}</p>"
+            if is_sharjah:
+                title, description, heading, advice, q, answer, link, label = VISITS[sv]
+                faqs2.insert(0, (q, answer))
+                opening = f'<h2>{e(heading)}</h2><p>{e(advice)}</p><p><a href="{link}">{e(label)}</a></p>'
+                checklist = f'<a href="/services/{sv}/">see the full {e(s_["name"].lower())} guide</a>' if link != f"/services/{sv}/" else '<a href="/#service-guide">choose your model</a>'
+                local_note = f'''<h2>Arriving at the main workshop</h2>
+  <p>Look for the dark Al Rahal sign opposite Sharjah Cricket Stadium on Jabel Tarek Street. <a href="/locations/sharjah/">Check the two entrances</a> before your visit or {checklist}.</p>'''
             faq_html2, faq_schema2 = faq_block(faqs2)
             body = ctx_tags(s_['name'], None) + page_hero(f"{e(s_['name'])} <br>for {e(a['name'])} owners", e(s_['short']), bcs, f"assets/img/services/{sv}.jpg")
             body += f'''<section class="section"><div class="wrap with-aside">
  <article class="prose">
-  <p>{e(a['intro'])}</p>
+  {opening}
   {"".join(f"<p>{e(p)}</p>" for p in s_['intro'])}
-  <h2>{e(s_['name'])} — what {e(a['name'])} owners should know</h2><p>{e(a['local'])}</p>
+  {local_note}
   <h2>What is included</h2>{checks(s_['includes'])}
   <h2>Signs you need it</h2>{checks(s_['signs'])}
   {faq_html2}
@@ -914,7 +944,7 @@ def build_areas():
  </aside>
 </div></section>''' + book_band(f"Book {e(s_['name'].lower())} from {e(a['name'])}", question=f"Hello Al Rahal, I am in {a['name']} and have a question about {s_['name']}.")
             svc_schema={"@context":"https://schema.org","@type":"Service","name":f"{s_['name']} in {a['name']}","serviceType":s_['name'],"provider":{"@id":CFG['url']+"/#business"},"areaServed":{"@type":"Place","name":f"{a['name']}, {a['emirate']}"},"url":f"{CFG['url']}/locations/{a['slug']}/{sv}/","description":s_['short']}
-            page(f"locations/{a['slug']}/{sv}/", f"Range Rover {s_['name']} {a['name']} | {CFG['short']}", f"Range Rover {s_['name'].lower()} for {a['name']} owners. {dist} {collect} Genuine parts, written warranty, fixed price on WhatsApp {CFG['phone']}.", body, "/locations/", schema=[svc_schema, faq_schema2], image=f"assets/img/services/{sv}.jpg", breadcrumbs=bcs)
+            page(f"locations/{a['slug']}/{sv}/", title, description, body, "/locations/", schema=[svc_schema, faq_schema2], image=f"assets/img/services/{sv}.jpg", breadcrumbs=bcs)
 
 def build_misc():
     faq_html, faq_schema = faq_block(GENERAL_FAQ + [(q,a) for s in SERVICES[:6] for q,a in s['faqs'][:1]], "Everything owners ask us")
@@ -1173,6 +1203,91 @@ def b1_head_extra():
         return f'<script>gtag("config","{t}");</script>'
     return ""
 
+BRANCH_AR = "/branch-1/ar/"
+
+def branch_languages():
+    return "".join(f'<link rel="alternate" hreflang="{lang}" href="{CFG["url"]}{url}">'
+                   for lang, url in [("en-AE", BRANCH_URL), ("ar-AE", BRANCH_AR), ("x-default", BRANCH_URL)]) + f'<link rel="stylesheet" href="/assets/css/branch-language.css?v={ASSET_VER}">'
+
+
+def build_arabic_branch(branch_schema, photos):
+    # Keep the secondary number and special map link on the original location section.
+    PAGE_CTX["directions"] = BRANCH_URL + "#location"
+    call = f'tel:+{CFG["phone_intl"]}'
+    phone = f'<bdi dir="ltr">{CFG["phone"]}</bdi>'
+    msg = "السلام عليكم، أرغب في حجز موعد في الفرع الأول بالشارقة."
+    question = "السلام عليكم، عندي استفسار للفرع الأول بالشارقة. نوع السيارة وسنة الصنع "
+    def booking():
+        return f'<a class="btn btn--wa btn--lg" data-bk-open href="{wa(msg)}" target="_blank" rel="noopener">{I("wa")} احجز موعداً</a>'
+    choices = "".join(f'<option value="{e(brand)}">{e(ar.MAKES[brand])}</option>'
+                      for _,_,_,_,makes,_,_ in BRANCH_MAKES for brand in makes)
+    issues = "".join(f'<a href="{wa("السلام عليكم، استفسار للفرع الأول. " + description + ". نوع السيارة وسنة الصنع ")}" data-issue="{description}" target="_blank" rel="noopener"><span>{title}</span>{I("wa")}</a>' for title,description in ar.ISSUES)
+    cards = ""
+    for slug,title,note in ar.CARDS:
+        _,_,_,photo,makes,_,_ = next(row for row in BRANCH_MAKES if row[0]==slug)
+        pills = "".join(f'<a data-bk-open data-bk-vehicle="{e(brand)}" href="{wa(msg)}" target="_blank" rel="noopener">{e(ar.MAKES[brand])}</a>' for brand in makes)
+        cards += f'<article class="card br-make"><div class="card__media">{img("assets/img/branch/"+photo,title)}</div><div class="card__body"><h3>{title}</h3><p>{note}</p><div class="tags">{pills}</div></div></article>'
+    faq, schema = faq_block(ar.FAQ, "أسئلة قبل زيارة الفرع الأول")
+    body = f'''<span hidden data-page-branch="Branch 1"></span>
+<section class="hero">
+ <a href="{BRANCH_URL}" class="branch-language" lang="en" hreflang="en-AE">English</a>
+ {photos}
+ <div class="wrap hero__inner">
+  <p class="hero__eyebrow">الرحال لصيانة السيارات<span class="hero__dot"></span>الفرع الأول في الشارقة</p>
+  <h1 class="hero__title">صيانة وإصلاح السيارات<br> <em>الألمانية والأوروبية</em><br> والأمريكية في الشارقة</h1>
+  <p class="hero__lede">لمبة تحذير، نتعة في القير أو ضعف في التكييف؟ أخبرنا بما لاحظته. نفحص السيارة ونوضح لك ما يحتاج إلى إصلاح، ونرسل السعر على واتساب قبل أن نبدأ.</p>
+  <div class="hero__actions">{booking()}<a class="btn btn--ghost btn--lg" href="{call}">{I('phone')} {phone}</a></div>
+ </div>
+</section>
+<section class="trust"><div class="wrap">
+ <div class="trust__item">{I("pin")}<div><strong>شارع جبل طارق</strong><span>مقابل استاد الشارقة للكريكيت</span></div></div>
+ <div class="trust__item">{I("diagnostics")}<div><strong>فحص بالكمبيوتر</strong><span>حسب نوع السيارة وطرازها</span></div></div>
+ <div class="trust__item">{I("shield")}<div><strong>قطع أصلية</strong><span>مع ضمان مكتوب</span></div></div>
+ <div class="trust__item">{I("wa")}<div><strong>تواصل بالعربية</strong><span>بالهاتف أو عبر واتساب</span></div></div>
+</div></section>
+<section class="guide wrap" id="service-guide" aria-labelledby="guide-title">
+ <div class="guide__vehicle">
+  <p>الفرع الأول</p><h2 id="guide-title">ماذا لاحظت على سيارتك؟</h2>
+  <label hidden>اختر ماركة السيارة<select><option value="">جميع الماركات</option>{choices}</select></label>
+  <a href="/#service-guide">رنج روفر أو لاند روفر؟ انتقل إلى الورشة الرئيسية {I("arrow")}</a>
+ </div>
+ <div class="guide__topics">
+  <p>اختر المشكلة لفتح رسالة جاهزة على واتساب. يمكنك تعديلها قبل الإرسال.</p>
+  <div class="guide__links">{issues}</div>
+  <div class="guide__help"><a href="{call}">{I("phone")} اتصل بنا {phone}</a>
+   <a href="{wa(question)}" target="_blank" rel="noopener" data-ask>{I("wa")} استفسر عن مشكلة أخرى</a></div>
+  <span class="vh" role="status"></span>
+ </div>
+</section>
+<section class="section" id="makes"><div class="wrap">
+ <div class="section-head"><p class="kicker">السيارات التي نخدمها</p><h2>اختر ماركة سيارتك لبدء الحجز</h2>
+ <p class="lede">من صيانة الزيت والفلاتر إلى فحص المحرك والقير والفرامل والكهرباء، نحدد الفحوصات حسب السيارة ووصفك للمشكلة.</p></div>
+ <div class="grid grid--3">{cards}
+ <article class="card br-make br-make--ask"><div class="card__media">{img("assets/img/gallery/bay-bmw-v1.webp","سيارة بي إم دبليو داخل الفرع الأول")}</div>
+ <div class="card__body"><h3>لم تجد سيارتك؟</h3><p>أرسل الماركة والموديل وسنة الصنع لنتأكد من توفر الخدمة قبل زيارتك.</p>{ask_link(question,"اسألنا على واتساب")}</div></article></div>
+</div></section>
+<section class="section section--bone br-location" id="location"><div class="wrap split">
+ <div><p class="kicker">كيف تصل إلينا؟</p><h2>ابحث عن اللوحة الصفراء للفرع الأول</h2>
+ <p class="lede">شارع جبل طارق، مقابل استاد الشارقة للكريكيت. مدخل الفرع الأول يختلف عن مدخل ورشة رنج روفر ولاند روفر.</p>
+ <div class="contact-info mt-6">
+ <div>{I("clock")}<div><strong>السبت إلى الخميس</strong><span>من ٨ صباحاً إلى ١ ظهراً ومن ٤ عصراً إلى ٩ مساءً</span><span>الجمعة مغلق</span></div></div>
+ <div>{I("phone")}<div><strong>اتصل بالفرع</strong><a href="{call}">{phone}</a></div></div>
+ </div>
+ <div class="cta-inline"><a class="btn btn--dark" href="{BRANCH_URL}#location">{I("pin")} خريطة الفرع وأرقام الاتصال</a>{booking()}</div></div>
+ <div class="card__media">{img("assets/img/branch/branch-1-front-960-v1.webp","واجهة الفرع الأول للرحال باللون الأصفر في الشارقة")}</div>
+</div></section>
+<section class="section"><div class="wrap">{faq}</div></section>
+<nav class="br-sticky" aria-label="تواصل مع الفرع الأول"><a class="br-sticky__call" href="{call}">{I("phone")} اتصل بنا</a><a class="br-sticky__wa" href="{wa(question)}" target="_blank" rel="noopener">{I("wa")} واتساب</a></nav>'''
+    desc = "صيانة مرسيدس وبي إم دبليو وأودي وبورشه والسيارات الأمريكية في الشارقة مقابل استاد الكريكيت. تواصل بالعربية لفحص المحرك والقير والتكييف."
+    entity = {k:v for k,v in branch_schema.items() if k not in ("hasMap","hasOfferCatalog","contactPoint")}
+    entity.update(description=desc, contactPoint=branch_schema["contactPoint"][:1])
+    schema["inLanguage"]="ar-AE"
+    page(BRANCH_AR.lstrip("/"), "ورشة سيارات ألمانية وأوروبية وأمريكية في الشارقة | الرحال", desc,
+         body, BRANCH_URL, schema=[entity, schema], image=BRANCH_HERO_FRONT.lstrip("/"),
+         lang="ar", head_extra=branch_languages()+guide_assets(False)+hero_assets()+f'<script defer src="/assets/js/branch-ar.js?v={ASSET_VER}"></script>',
+         breadcrumbs=[("الرئيسية","/"),("الفرع الأول",BRANCH_AR)])
+
+
 def build_branch():
     PAGE_CTX.update(visit_title="Visit Branch 1", visit_name="Al Rahal Auto Maintenance – Branch 1", directions=CFG['branch1_maps'])
     try:
@@ -1201,9 +1316,7 @@ def _build_branch_page():
     hrs = "".join(f'<span class="hours-row"><span>{e(d)}</span><span>{e(t)}</span></span>' for d,t in CFG['hours_lines'])
     maps = "https://www.google.com/maps/search/?api=1&query=Al+Rahal+Auto+Maintenance+Workshop+Jabel+Tarek+Street+Sharjah"
     faq_html, faq_schema = faq_block(BRANCH_FAQS, "Branch 1: questions owners ask")
-    body = f'''<span hidden data-page-branch="Branch 1"></span>
-<section class="hero">
- <div class="hero__media br-photos">
+    photos = f'''<div class="hero__media br-photos">
   <picture>
    <source type="image/webp" media="(max-width: 760px)" srcset="/assets/img/branch/branch-1-side-960-v1.webp">
    <img src="{BRANCH_HERO_IMG}" onerror="this.onerror=null;this.previousElementSibling.remove();this.src='{BRANCH_HERO_FALLBACK}'" alt="Al Rahal Auto Maintenance Branch 1 workshop on Jabel Tarek Street, Sharjah" width="1920" height="1080" loading="eager" fetchpriority="high" decoding="async">
@@ -1213,7 +1326,11 @@ def _build_branch_page():
    <img class="br-photos__front" src="{BRANCH_HERO_FRONT}" alt="" width="1920" height="1080" fetchpriority="low" decoding="async" hidden>
   </picture>
  </div>
-{hero_controls("Branch 1 workshop", "angled workshop view", "front workshop view")}
+{hero_controls("Branch 1 workshop", "angled workshop view", "front workshop view")}'''
+    body = f'''<span hidden data-page-branch="Branch 1"></span>
+<section class="hero">
+ <a class="branch-language" href="{BRANCH_AR}" hreflang="ar-AE" lang="ar" dir="rtl">العربية</a>
+ {photos}
  <div class="wrap hero__inner">
   <p class="hero__eyebrow"><span class="hero__rule"></span>Al Rahal Auto Maintenance – Branch 1<span class="hero__dot"></span>Now open in {e(CFG['city'])}</p>
   <h1 class="hero__title">German, European <br>&amp; American cars, <br><em>serviced properly.</em></h1>
@@ -1302,8 +1419,9 @@ def _build_branch_page():
     page("branch-1/", "Mercedes, BMW, Porsche & American Car Garage | Al Rahal Sharjah",
          "Al Rahal Branch 1, Sharjah: Mercedes-Benz, BMW, Audi, Porsche, VW, Tahoe, Yukon and Escalade specialists. Dealer-level diagnostics, fixed price on WhatsApp.",
          body, BRANCH_URL, schema=[branch_schema, faq_schema], image=BRANCH_HERO_FRONT.lstrip("/"),
-         html_attrs=b1_html_attrs(), head_extra=b1_head_extra() + guide_assets() + hero_assets(),
+         html_attrs=b1_html_attrs(), head_extra=b1_head_extra() + guide_assets() + hero_assets() + branch_languages(),
          breadcrumbs=[("Home","/"),("Branch 1",BRANCH_URL)])
+    build_arabic_branch(branch_schema, ar.localize(photos))
 
 
 # ------------------------------------------------------------------ RUN

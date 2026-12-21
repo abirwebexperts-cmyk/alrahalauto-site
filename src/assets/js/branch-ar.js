@@ -1,0 +1,64 @@
+// Branch 1 enquiries use normal WhatsApp links. Booking and analytics stay in main.js.
+(() => {
+  const guide = document.getElementById('service-guide');
+  const select = guide.querySelector('select');
+  const ask = guide.querySelector('[data-ask]');
+  const links = guide.querySelectorAll('[data-issue]');
+  const url = new URL(ask.href);
+  const update = () => {
+    const make = select.value ? select.selectedOptions[0].textContent : '';
+    const start = 'السلام عليكم، استفسار للفرع الأول بالشارقة. ' + (make ? 'سيارتي ' + make + '. ' : '');
+    const end = make ? 'الموديل وسنة الصنع ' : 'نوع السيارة والموديل وسنة الصنع ';
+    function setMessage(link, text) {
+      url.searchParams.set('text', start + text + end);
+      link.href = url.href;
+    }
+    links.forEach(link => setMessage(link, link.dataset.issue + '. '));
+    setMessage(ask, '');
+    guide.querySelector('[role="status"]').textContent = 'تم تحديث الرسائل حسب اختيارك ' + make;
+  };
+  update();
+  select.parentElement.hidden = false;
+  select.addEventListener('change', update);
+  window.addEventListener('pageshow', update);
+
+  // Localise generated interface text only. Leave submitted values and typed text intact.
+  const labels = {
+    'Open now · Until 1:00 PM':'مفتوح حتى الساعة ١ ظهراً',
+    'Open now · Until 9:00 PM':'مفتوح حتى الساعة ٩ مساءً',
+    'On break · Reopens 4:00 PM':'استراحة حتى الساعة ٤ عصراً',
+    'Closed · Opens today 8:00 AM':'مغلق حتى الساعة ٨ صباحاً',
+    'Closed · Opens tomorrow 8:00 AM':'مغلق حتى الغد الساعة ٨ صباحاً',
+    'Closed · Opens Saturday 8:00 AM':'مغلق حتى السبت الساعة ٨ صباحاً',
+    'Closed today · Opens Saturday 8:00 AM':'مغلق اليوم حتى السبت الساعة ٨ صباحاً',
+    'Pause photo rotation':'إيقاف تبديل الصور','Play photo rotation':'تشغيل تبديل الصور',
+    'Branch':'الفرع','Vehicle':'السيارة','Year':'السنة','Plate':'اللوحة','Service':'الخدمة',
+    'Details':'التفاصيل','Preferred':'الموعد','Name':'الاسم','Mobile':'الهاتف',
+    'Drop-off':'التسليم','Address':'العنوان','Waiting at workshop':'الانتظار'
+  };
+  const dialog = document.getElementById('bookDialog');
+  const error = dialog.querySelector('[data-error]');
+  const toggle = document.querySelector('.br-photo-toggle');
+  function translate() {
+    document.querySelectorAll('[data-hours-status] b, [data-summary] b').forEach(el => {
+      const value = labels[el.textContent];
+      if (value) el.textContent = value;
+    });
+    const label = labels[toggle.getAttribute('aria-label')];
+    if (label) toggle.setAttribute('aria-label',label);
+    if (error.textContent.startsWith('We are closed')) {
+      error.textContent = 'الورشة مغلقة يوم الجمعة. اختر يوماً آخر.';
+    } else if (error.textContent.startsWith('Please choose')) {
+      const fields = ['السيارة','سنة الصنع','الخدمة','التاريخ','الاسم','رقم هاتف صحيح'];
+      const missing = [...dialog.querySelectorAll('[required]')].flatMap((el,i) =>
+        el.closest('.field').classList.contains('is-invalid') ? [fields[i]] : []);
+      if (error.textContent.includes('a time slot')) missing.push('الوقت');
+      error.textContent = 'يرجى إكمال البيانات التالية للمتابعة. ' + missing.join('، ');
+    }
+  }
+  const observer = new MutationObserver(translate);
+  document.querySelectorAll('[data-hours-status] b, [data-summary], [data-error]').forEach(el =>
+    observer.observe(el, {childList:true}));
+  observer.observe(toggle, {attributes:true,attributeFilter:['aria-label']});
+  translate();
+})();

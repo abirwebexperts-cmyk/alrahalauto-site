@@ -3,8 +3,8 @@
 AREAS = [
  # --- Sharjah
  dict(slug="sharjah", name="Sharjah", emirate="Sharjah", km=0, mins=0, hub=True,
-  intro="Our workshop is on Jabel Tarek Street, directly opposite Sharjah Cricket Stadium, so owners across the emirate are only minutes away. Whether you are in Al Majaz, Al Nahda, Muwaileh or the industrial areas, you can drive in, wait in our lounge with a view of the bays, and collect the same day for most jobs.",
-  local="Sharjah has one of the largest Range Rover and Land Rover populations in the Northern Emirates, and the city's stop-start traffic on Al Wahda Street and Al Ittihad Road is exactly the kind of use that shortens the life of air suspension compressors, brake pads and gearbox fluid. Regular servicing here matters more than in lighter-traffic areas."),
+  intro="Our main workshop is on Jabel Tarek Street, opposite Sharjah Cricket Stadium. For a service, a dashboard warning or a repair, tell us your model, year and what you have noticed before you visit.",
+  local="If the fault comes and goes on your commute, tell us which part of the journey brings it on. For example, does the AC lose cooling while waiting on Al Wahda Street, or does the gearbox hesitate only on the first start of the morning?"),
  dict(slug="al-nahda-sharjah", name="Al Nahda", emirate="Sharjah", km=6, mins=12,
   intro="Al Nahda sits on the Sharjah–Dubai border, and many residents commute daily across the Al Ittihad Road crossing. We are around 12 minutes away, and collection from Al Nahda towers is one of our most frequent pick-ups.",
   local="Daily border commuting means high mileage in low-speed traffic. Owners from Al Nahda most often come to us for brake wear, battery replacement and air-conditioning performance ahead of summer."),

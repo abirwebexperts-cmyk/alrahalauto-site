@@ -1,0 +1,51 @@
+"""Arrival and symptom guidance for the city where the workshops are located."""
+VISITS = {
+    "air-suspension-repair": (
+        "Range Rover Air Suspension Repair in Sharjah | Al Rahal",
+        "Does one corner drop overnight? Ask Al Rahal about Range Rover air suspension checks in Sharjah, opposite Sharjah Cricket Stadium.",
+        "Which corner drops while parked?",
+        "A Vogue that sits low after a night in the car park and a Sport that takes a long time to rise are different observations. Tell us which corner changes, how long the car was parked and whether the height returns after startup.",
+        "What photos help with an intermittent height problem?",
+        "If you already have them, send two side views taken on the same level surface, one after parking and one before starting the car. Include the exact suspension warning if one appeared.",
+        "/blog/range-rover-air-suspension-problems-uae/", "Read about air suspension symptoms in the UAE"),
+    "range-rover-engine-repair": (
+        "Range Rover Engine Repair & Rebuild in Sharjah | Al Rahal",
+        "Describe a cold-start rattle, oil leak or coolant loss to our Sharjah engine team. Get a diagnosis and written quote before approving repairs.",
+        "Does the noise disappear as the engine warms up?",
+        "A sound heard only on the first start of the day may have disappeared by the time you arrive on Jabel Tarek Street. Mention this when arranging your visit so the workshop can plan the inspection. Share an existing recording if you have one.",
+        "Does an engine noise mean I need a rebuild?",
+        "A noise alone does not establish the repair. Share the model, engine, mileage and when you first noticed it. We explain the findings and proposed work before asking for approval.",
+        "/services/timing-chain-replacement/", "See what a timing chain inspection covers"),
+    "range-rover-gearbox-repair": (
+        "Range Rover Gearbox Repair in Sharjah | Al Rahal",
+        "Delayed engagement, rough shifts or a gearbox warning? Tell our Sharjah workshop when it happens for a Range Rover transmission assessment.",
+        "Is the delay when selecting a gear or between shifts?",
+        "Tell us if the pause happens when selecting Drive or Reverse, or if the jolt comes later as the car changes gear. Mention whether it happens on the first journey of the day or after time in slow Sharjah traffic.",
+        "What if the vibration appears only when turning?",
+        "Mention whether it happens during parking, on a tight turn or in a straight line. We can include the driveline in the assessment instead of assuming the gearbox is responsible.",
+        "/services/transfer-case-differential/", "Compare transfer case and differential symptoms"),
+    "periodic-service": (
+        "Range Rover Service & Oil Change in Sharjah | Al Rahal",
+        "Planning a Range Rover oil change or major service in Sharjah? Share the mileage and last service record for an itemised quote before your visit.",
+        "What is due on this visit?",
+        "Send your current mileage and the date of your last service. A photo of the work listed on the previous invoice helps us separate items already completed from those still due. Cover your personal details first.",
+        "Can I ask about a warning at the same appointment?",
+        "Yes. Include the warning text in the booking notes and say when it appeared. We can discuss the diagnostic check separately from the routine oil and filter service.",
+        "/blog/range-rover-service-cost-sharjah/", "What affects a Range Rover service quote in Sharjah?"),
+    "diagnostics": (
+        "Range Rover Computer Diagnostics in Sharjah | Al Rahal",
+        "A warning light that comes and goes? Share the exact message with Al Rahal in Sharjah for Range Rover and Land Rover computer diagnostics.",
+        "What did the dashboard say?",
+        "A photo of the exact message is useful even if the light has gone out by the time you reach the workshop. Note whether it appeared at startup, after a longer drive or after the vehicle had been parked.",
+        "What if the battery goes flat but no warning stays on?",
+        "Tell us how long the car was parked, the age of the battery if known and whether any accessories were recently fitted. Ask about an electrical check when you arrange the visit.",
+        "/blog/range-rover-battery-drain-causes/", "Read the battery drain guide"),
+    "ac-repair": (
+        "Range Rover AC Repair in Sharjah | Al Rahal",
+        "AC cold on the highway but warm in Sharjah traffic? Describe the airflow and affected vents to Al Rahal before a Range Rover AC inspection.",
+        "Does cooling change in traffic?",
+        "If the AC works on the highway but fades while waiting in traffic, describe what changes at the vents. A weaker fan and a strong stream of warmer air are different symptoms. Mention if only one side of the cabin is affected.",
+        "Can you check the rear AC as well?",
+        "Tell us which rows have the issue and whether the front and rear settings were the same. Include your model and year so we can identify the climate system fitted to your vehicle.",
+        "/services/ac-repair/", "Review the air conditioning service checklist"),
+}
