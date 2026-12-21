@@ -235,8 +235,11 @@
   @keyframes scroll-line{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
   @media (max-width:640px){.hero__title{max-inline-size:none}.hero__title br{display:none}.hero__proof{grid-template-columns:1fr 1fr;gap:1rem}.hero__eyebrow{display:block;font-size:.7rem;letter-spacing:.12em;line-height:1.7}.hero__rule{display:none}.hero__dot{display:inline-block;vertical-align:middle;margin-inline:.5rem}}
   .hero__marquee{position:relative;border-block-start:1px solid color-mix(in oklab,var(--ivory) 14%,transparent);background:color-mix(in oklab,var(--graphite) 70%,transparent);backdrop-filter:blur(6px);padding-block:.9rem;overflow:hidden;mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-  .marquee__track{display:flex;gap:3rem;width:max-content;animation:marquee 40s linear infinite;font-family:var(--font-display);font-size:var(--fs-1);color:color-mix(in oklab,var(--ivory) 70%,transparent)}
-  .marquee__track span{display:flex;gap:3rem;align-items:center}
+  .hero__marquee,.lstrip{min-inline-size:0;max-inline-size:100%;contain:paint}
+  .marquee__track{display:flex;width:max-content;animation:marquee 40s linear infinite;font-family:var(--font-display);font-size:var(--fs-1);color:color-mix(in oklab,var(--ivory) 70%,transparent)}
+  /* Each half includes its own trailing gap, so -50% lands on the next first label. */
+  .marquee__row{display:flex;flex:none;white-space:nowrap}
+  .marquee__row span{display:flex;flex:none;gap:3rem;padding-inline-end:3rem;align-items:center}
   .marquee__track i{inline-size:.35rem;block-size:.35rem;border-radius:50%;background:var(--bronze)}
   @keyframes marquee{to{transform:translateX(-50%)}}
 
@@ -260,15 +263,27 @@
   .lstrip::before{inset-inline-start:0;background:linear-gradient(90deg,var(--white),transparent)}
   .lstrip::after{inset-inline-end:0;background:linear-gradient(270deg,var(--white),transparent)}
   .lstrip__track{display:flex;width:max-content;animation:lstrip 80s linear infinite;will-change:transform}
-  .lstrip__track:hover{animation-play-state:paused}
-  .lstrip__row{display:flex;align-items:center;gap:clamp(2rem,3.5vw,4rem);padding-inline-end:clamp(2rem,3.5vw,4rem)}
+  @media (hover:hover){.lstrip__track:hover,.marquee__track:hover{animation-play-state:paused}}
+  .lstrip__row{display:flex;flex:none;align-items:center;gap:clamp(2rem,3.5vw,4rem);padding-inline-end:clamp(2rem,3.5vw,4rem)}
   .lstrip__item{flex:none;display:grid;place-items:center;block-size:4.5rem;min-inline-size:7rem;padding-inline:.5rem;transition:transform .35s var(--ease)}
   .lstrip__item:hover{transform:translateY(-3px)}
-  .lstrip__item img{block-size:3.4rem;inline-size:auto;max-inline-size:11rem;object-fit:contain}
+  /* Keep the same footprint before and after lazy images decode. */
+  .lstrip__item img{block-size:3.4rem;inline-size:8.5rem;object-fit:contain}
   .lstrip__name{font-family:var(--font-display);font-size:1.5rem;letter-spacing:-.01em;color:var(--graphite);white-space:nowrap;font-weight:500}
   @keyframes lstrip{to{transform:translateX(-50%)}}
-  @media (max-width:640px){.lstrip{padding-block:1.1rem}.lstrip__item{block-size:3.4rem;min-inline-size:5.5rem}.lstrip__item img{block-size:2.5rem;max-inline-size:8rem}.lstrip__name{font-size:1.15rem}.lstrip__track{animation-duration:55s}}
-  @media (prefers-reduced-motion:reduce){.lstrip__track{animation:none;width:auto;flex-wrap:wrap}.lstrip__row+.lstrip__row{display:none}}
+  /* Different row lengths, similar reading speed on phones and tablets. */
+  @media (max-width:999px){
+    .hero__marquee--brands .marquee__track{animation-duration:88s}
+    .hero__marquee--services .marquee__track{animation-duration:128s}
+    .lstrip__track{animation-duration:164s}
+    .hero__marquee{-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+  }
+  @media (max-width:640px){.lstrip{padding-block:1.1rem}.lstrip__item{block-size:3.4rem;min-inline-size:5.5rem}.lstrip__item img{block-size:2.5rem;inline-size:6.25rem}.lstrip__name{font-size:1.15rem}.lstrip__track{animation-duration:140s}}
+  @media (prefers-reduced-motion:reduce){
+    .hero__marquee,.lstrip{overflow-x:auto;overscroll-behavior-x:contain;mask:none;-webkit-mask:none;padding-inline:1rem}
+    .lstrip::before,.lstrip::after,.marquee__row[aria-hidden],.lstrip__row[aria-hidden]{display:none}
+    .marquee__track,.lstrip__track{animation:none;will-change:auto}
+  }
 
   /* Trust strip */
   .trust{background:var(--white);border-block-end:1px solid var(--line)}

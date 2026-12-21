@@ -554,6 +554,14 @@ def hero_controls(workshop, first, second):
  </div>'''
 
 
+def hero_marquee(labels, kind):
+    items = "".join(f'<span>{e(label)}<i></i></span>' for label in labels)
+    return f'''<div class="hero__marquee hero__marquee--{kind}"><div class="marquee__track">
+  <div class="marquee__row">{items}</div>
+  <div class="marquee__row" aria-hidden="true">{items}</div>
+ </div></div>'''
+
+
 def build_home():
     feat = [s for s in SERVICES if s.get('featured')]
     svc_cards = "".join(service_card(s) for s in feat[:6])
@@ -562,7 +570,7 @@ def build_home():
     _unused = "".join(f'<blockquote class="quote"><span class="stars" aria-label="5 stars">★★★★★</span><p>{e(t)}</p><footer><span>{e(n)}</span><span>{e(c)}</span></footer></blockquote>' for t,n,c in TESTIMONIALS)
     posts = "".join(post_card(p) for p in POSTS[:3])
     faq_html, faq_schema = faq_block(GENERAL_FAQ[:6])
-    marquee = "".join(f'<span>{e(s["name"])}<i></i></span>' for s in SERVICES[:12])
+    marquee = hero_marquee([s["name"] for s in SERVICES[:12]], "services")
     body = f'''
 <section class="hero">
  <div class="hero__media br-photos home-photos" data-interval="3000">
@@ -580,7 +588,7 @@ def build_home():
   <div class="hero__actions"><a data-bk-open class="btn btn--wa btn--lg" href="{wa("Hello Al Rahal, I would like to book a service for my Range Rover.")}" target="_blank" rel="noopener">{I("wa")} Book on WhatsApp</a><a class="btn btn--ghost btn--lg" href="/services/">Explore services {I("arrow")}</a></div>
   <a class="hero__scroll" href="#services" aria-label="Scroll to services"><span>Scroll</span><i></i></a>
  </div>
- <div class="hero__marquee"><div class="marquee__track">{marquee}{marquee}</div></div>
+ {marquee}
 </section>
 
 {logo_strip()}
@@ -1298,7 +1306,7 @@ def build_branch():
 def _build_branch_page():
     msg = "Hello Al Rahal Branch 1, I would like to book a service."
     question = "Hello Al Rahal Branch 1, I have a question about my car. The make, model and year are "
-    marq = "".join(f'<span>{e(m)}<i></i></span>' for m in ["Mercedes-Benz","BMW","Audi","Porsche","Volkswagen","Chevrolet Tahoe","GMC Yukon","Cadillac Escalade","Ford","Jeep","Bentley","Rolls-Royce","Maserati","MINI"])
+    marq = hero_marquee(["Mercedes-Benz","BMW","Audi","Porsche","Volkswagen","Chevrolet Tahoe","GMC Yukon","Cadillac Escalade","Ford","Jeep","Bentley","Rolls-Royce","Maserati","MINI"], "brands")
     def pill(make, label=None, note=False):
         label = label or make
         n = f' data-bk-note="Model: {e(label)}"' if note else ""
@@ -1338,7 +1346,7 @@ def _build_branch_page():
   <div class="hero__actions"><a data-bk-open class="btn btn--wa btn--lg" href="{wa(msg)}" target="_blank" rel="noopener">{I("wa")} Book at Branch 1</a><a class="btn btn--ghost btn--lg" href="tel:+{CFG['phone_intl']}">{I("phone")} {CFG['phone']}</a><a class="btn btn--ghost btn--lg" href="tel:+{CFG['branch1_phone_intl']}">{I("phone")} {CFG['branch1_phone']}</a></div>
   <a class="hero__scroll" href="#makes" aria-label="Scroll to makes"><span>Scroll</span><i></i></a>
  </div>
- <div class="hero__marquee"><div class="marquee__track">{marq}{marq}</div></div>
+ {marq}
 </section>
 
 <section class="trust"><div class="wrap">
