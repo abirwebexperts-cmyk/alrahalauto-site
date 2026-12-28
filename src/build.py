@@ -23,14 +23,15 @@ CFG = dict(
   branch1_phone="058 567 8189", branch1_phone_intl="971585678189",   # extra Branch 1 call number (calls only), /branch-1/ only
   branch1_maps="https://maps.app.goo.gl/2X51AWYxVmTZyNy7A",            # Branch 1 Google Maps pin
   branch1_lat="25.3285125", branch1_lng="55.4234219",
-  branch1_hours_lines=[("Saturday – Thursday","8:00 AM – 10:00 PM"),("Friday","Closed")],   # Branch 1 pages, no midday break
   city="Sharjah", country="United Arab Emirates",
   address="Jabel Tarek Street, opposite Sharjah Cricket Stadium",
   reviews="https://www.google.com/maps/place/Al+Rahal+Auto+Maintenance/@25.3288278,55.4237455,17z/data=!4m8!3m7!1s0x3e5f59486cd4378f:0x4eafc3d098e45e00!8m2!3d25.3288278!4d55.4237455!9m1!1b1!16s%2Fg%2F11h16r78r",
   map_embed="https://www.google.com/maps?q=Al+Rahal+Auto+Maintenance+Workshop+Jabel+Tarek+Street+Sharjah&output=embed",
   lat="25.3308", lng="55.4197",
-  hours="Saturday – Thursday · 8:00 AM – 1:00 PM & 4:00 PM – 9:00 PM · Friday closed",
-  hours_lines=[("Saturday – Thursday","8:00 AM – 1:00 PM"),("Break","1:00 PM – 4:00 PM"),("Reopen","4:00 PM – 9:00 PM"),("Friday","Closed")],
+  # Opening hours for both workshops. If these change, also update the live status in main.js, the Arabic labels
+  # in data/arabic.py and the hours in data/content.py.
+  hours="8:00 AM – 10:00 PM", opens=8, closes=22,
+  hours_lines=[("Saturday – Thursday","8:00 AM – 10:00 PM"),("Friday","Closed")],
   experience="25+", ga_id="AW-18439899260",      # Google Ads / gtag.js tag ID, blank = off
   ga4_id="G-77CJKRX9JP",                          # Google Analytics 4 measurement ID (shares the same gtag.js), blank = off
   ads_call_conversion="AW-18439899260/2b7pCJ7skrEdEPyQ6thE",  # Click-to-call conversion send_to, blank = off
@@ -44,7 +45,7 @@ CFG = dict(
 WA = f"https://wa.me/{CFG['phone_intl']}"
 # Per-page WhatsApp target + footer location; /branch-1/ switches these while it is built
 PAGE_CTX_DEFAULT = dict(wa_id=CFG['phone_intl'], wa_label=CFG['phone'], visit_title="Visit the workshop", visit_name="", directions="", call_intl=CFG['phone_intl'],
-    direct=False, hours_lines=CFG['hours_lines'], slots_open=[("8:00 AM","1:00 PM"),("4:00 PM","9:00 PM")],
+    direct=False,
     ready_note="Three quick steps, straight to our WhatsApp.", b1_msg="", b1_msg_make="")
 PAGE_CTX = dict(PAGE_CTX_DEFAULT)
 OUT = os.path.join(os.path.dirname(__file__), "..", "dist")
@@ -62,18 +63,16 @@ def wa(msg):
 # Branch 1 brand pages) the same buttons are plain WhatsApp links instead. service-guide.js / branch-ar.js fill {make} in data-wa-make once a make is chosen.
 B1_MSG = "Hello Al Rahal Branch 1, I would like to book a service. My car is: "
 B1_MSG_MAKE = "Hello Al Rahal Branch 1, I would like to book a service for my {make}. Model and year: "
-B1_CTX = dict(direct=True, b1_msg=B1_MSG, b1_msg_make=B1_MSG_MAKE, hours_lines=CFG['branch1_hours_lines'], slots_open=[("8:00 AM","10:00 PM")],
+B1_CTX = dict(direct=True, b1_msg=B1_MSG, b1_msg_make=B1_MSG_MAKE,
               ready_note="Tell us your car and we reply on WhatsApp.", visit_title="Visit Branch 1", visit_name="Al Rahal Auto Maintenance – Branch 1")
-B1_HTML = ' data-closes="22"'   # live opening status: open straight through until 10 PM
 def bk(): return f'data-wa-make="{e(PAGE_CTX["b1_msg_make"])}"' if PAGE_CTX['b1_msg_make'] else "" if PAGE_CTX['direct'] else "data-bk-open"
 def bk_wa(msg): return wa(PAGE_CTX['b1_msg'] if PAGE_CTX['direct'] else msg)
 
 def book_time_link(): return f'<a class="card__link br-book-time" data-bk-open href="#book">Book a time {I("arrow")}</a>'
 
 def slot_times():
-    """Hourly booking slots inside the opening hours of the current page."""
-    hour = lambda t: datetime.datetime.strptime(t, "%I:%M %p").hour
-    return [f"{(h-1)%12+1}:00 {'AM' if h<12 else 'PM'}" for a,b in PAGE_CTX['slots_open'] for h in range(hour(a), hour(b))]
+    """Hourly booking slots inside the opening hours."""
+    return [f"{(h-1)%12+1}:00 {'AM' if h<12 else 'PM'}" for h in range(CFG['opens'], CFG['closes'])]
 
 # ------------------------------------------------------------------ ICONS (inline SVG, stroke-based, 24px grid)
 def I(name, cls=""):
@@ -149,7 +148,7 @@ def header(current):
   <div class="hours" aria-label="Opening hours">
     <span class="hours__status" data-hours-status aria-live="polite"><i></i><b>Checking hours…</b></span>
     <span class="hours__days">{I("clock")} Sat – Thu</span>
-    {'<span class="hours__amp">&amp;</span>'.join(f'<span class="hours__slot">{a} – {b}</span>' for a,b in PAGE_CTX['slots_open'])}
+    <span class="hours__slot">{CFG['hours']}</span>
     <span class="hours__closed">Friday closed</span>
   </div>
   <a {bk()} href="{bk_wa("Hello Al Rahal, I would like to book a service.")}" target="_blank" rel="noopener">{I("wa")} <span>WhatsApp</span> {PAGE_CTX['wa_label']}</a>
@@ -210,7 +209,7 @@ def booking_dialog():
     <label class="field" data-label="a date">Preferred date<input name="Date" type="date" required></label>
     <div class="field"><span>Preferred time</span><div class="bk__slots">{slots}</div><p class="form__hint" data-hint="time">Please choose a time slot.</p></div>
    </div>
-   <p class="bk__hours">{I("clock")} Saturday – Thursday · {" &amp; ".join(f"{a} – {b}" for a,b in PAGE_CTX['slots_open'])} · Friday closed</p>
+   <p class="bk__hours">{I("clock")} Saturday – Thursday · {CFG['hours']} · Friday closed</p>
   </section>
 
   <section class="bk__step" data-step="3">
@@ -249,7 +248,7 @@ def footer():
     svc = "".join(f'<li><a href="/services/{x["slug"]}/">{e(x["name"])}</a></li>' for x in SERVICES[:10])
     mdl = "".join(f'<li><a href="/models/{m["slug"]}/">{e(m["name"])}</a></li>' for m in MODELS)
     brd = "".join(f'<li><a href="/brands/{b["slug"]}/">{e(b["name"])}</a></li>' for b in BRANDS)
-    hrs = "".join(f'<div class="ft-hours__row"><span>{e(d.replace("Saturday – Thursday","Sat – Thu"))}</span><span>{e(t)}</span></div>' for d,t in PAGE_CTX['hours_lines'])
+    hrs = "".join(f'<div class="ft-hours__row"><span>{e(d.replace("Saturday – Thursday","Sat – Thu"))}</span><span>{e(t)}</span></div>' for d,t in CFG['hours_lines'])
     maps = "https://www.google.com/maps/search/?api=1&query=" + "Al+Rahal+Auto+Maintenance+Workshop+Jabel+Tarek+Street+Sharjah"
     return f'''
 <footer class="ft">
@@ -304,8 +303,7 @@ def local_business_schema():
       "address":{"@type":"PostalAddress","streetAddress":CFG['address'],"addressLocality":CFG['city'],"addressCountry":"AE"},
       "geo":{"@type":"GeoCoordinates","latitude":CFG['lat'],"longitude":CFG['lng']},
       "openingHoursSpecification":[
-        {"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday"],"opens":"08:00","closes":"13:00"},
-        {"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday"],"opens":"16:00","closes":"21:00"}],"sameAs":[CFG['instagram']],
+        {"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday"],"opens":f"{CFG['opens']:02}:00","closes":f"{CFG['closes']:02}:00"}],"sameAs":[CFG['instagram']],
       "areaServed":[{"@type":"City","name":a["name"]} for a in AREAS if a.get("hub")]+[{"@type":"Place","name":a["name"]+", "+a["emirate"]} for a in AREAS if not a.get("hub")],"serviceArea":{"@type":"GeoCircle","geoMidpoint":{"@type":"GeoCoordinates","latitude":CFG['lat'],"longitude":CFG['lng']},"geoRadius":"160000"},"knowsAbout":["Range Rover repair","Land Rover repair","BMW repair","Mercedes-Benz repair","Audi repair"],
       "makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":s['name'],"url":f"{CFG['url']}/services/{s['slug']}/"}} for s in SERVICES]}
 
@@ -818,7 +816,7 @@ def build_brands():
             body += extra + f'<section class="section"><div class="wrap cq"><div class="section-head"><h2>Services for {e(b["name"])}</h2></div><div class="service-row">{svcs}</div></div></section>' + book_band(f"Book your {e(b['name'])} on WhatsApp")
         else:
             body += branch_brand(b)
-        page(f"brands/{b['slug']}/", f"{b['name']} Specialist Garage Sharjah & Dubai | {CFG['short']}", f"{b['name']} servicing, diagnostics and repair in {CFG['city']} with genuine parts and dealer-level equipment. Fixed prices on WhatsApp {CFG['phone']}.", body, f"/brands/{b['slug']}/", html_attrs="" if b["primary"] else B1_HTML, image=f"assets/img/brands/{b['slug']}.jpg", breadcrumbs=[("Home","/"),(b['name'], f"/brands/{b['slug']}/")])
+        page(f"brands/{b['slug']}/", f"{b['name']} Specialist Garage Sharjah & Dubai | {CFG['short']}", f"{b['name']} servicing, diagnostics and repair in {CFG['city']} with genuine parts and dealer-level equipment. Fixed prices on WhatsApp {CFG['phone']}.", body, f"/brands/{b['slug']}/", image=f"assets/img/brands/{b['slug']}.jpg", breadcrumbs=[("Home","/"),(b['name'], f"/brands/{b['slug']}/")])
     PAGE_CTX.clear(); PAGE_CTX.update(PAGE_CTX_DEFAULT)
 
 def build_blog():
@@ -867,7 +865,7 @@ def build_about():
  <div class="stat"><strong>{CFG['experience']}</strong><span>Years of Land Rover experience</span></div>
  <div class="stat"><strong>Dealer-level</strong><span>Diagnostics, alignment & ADAS calibration</span></div>
  <div class="stat"><strong>Genuine</strong><span>Parts with written warranty</span></div>
- <div class="stat"><strong>Sat – Thu</strong><span>8 AM – 1 PM & 4 PM – 9 PM</span></div>
+ <div class="stat"><strong>Sat – Thu</strong><span>8 AM – 10 PM</span></div>
 </div></div></section>
 <section class="section"><div class="wrap split split--rev">
  <div class="prose"><p class="kicker">What we stand for</p><h2>The dealer's tools. A specialist's attention. Fair prices.</h2>
@@ -937,7 +935,7 @@ def build_areas():
  <article class="prose">
   {arrival}<h2>Range Rover servicing for {e(a['name'])} owners</h2><p>{e(a['local'])}</p>
   <p>{dist} {collect} Every job starts with a proper diagnosis and a fixed price on WhatsApp, uses genuine or OE-equivalent parts, and carries a written warranty.</p>
-  <h2>Why {e(a['name'])} owners choose Al Rahal</h2>{checks(["Dealer-level Land Rover diagnostics (Pathfinder & SDD)","Engines, gearboxes and air suspension rebuilt in-house","Fixed price and photos of every stage on WhatsApp","Genuine parts with a written warranty","More than 25 years of Land Rover experience","Saturday to Thursday, 8 AM – 1 PM and 4 PM – 9 PM"])}
+  <h2>Why {e(a['name'])} owners choose Al Rahal</h2>{checks(["Dealer-level Land Rover diagnostics (Pathfinder & SDD)","Engines, gearboxes and air suspension rebuilt in-house","Fixed price and photos of every stage on WhatsApp","Genuine parts with a written warranty","More than 25 years of Land Rover experience","Saturday to Thursday, 8 AM – 10 PM"])}
   {faq_html}
   <div class="cta-inline"><a data-bk-open class="btn btn--wa btn--lg" href="{wa(f"Hello Al Rahal, I am in {a['name']} and would like to book a service.")}" target="_blank" rel="noopener">{I("wa")} Book from {e(a['name'])}</a></div>
   <h2>All services</h2><div class="tags">{allsvc}</div>
@@ -1037,7 +1035,7 @@ def build_llms_txt():
     L.append(f"- Address: {CFG['address']}, {CFG['city']}, {CFG['country']}")
     L.append(f"- WhatsApp / mobile: {CFG['phone']} (+{CFG['phone_intl']})")
     L.append(f"- Email: {CFG['email']}")
-    L.append("- Hours: Saturday to Thursday, 8:00 AM to 1:00 PM and 4:00 PM to 9:00 PM. Closed Friday.")
+    L.append("- Hours: Saturday to Thursday, 8:00 AM to 10:00 PM. Closed Friday.")
     L.append("- Speciality: Range Rover (Vogue), Range Rover Sport, Range Rover Velar, Range Rover Evoque, Land Rover Defender, Land Rover Discovery")
     L.append("- Branch 1 (same address): German, European, American and luxury cars (Mercedes-Benz, BMW, Audi, Porsche, Volkswagen, Chevrolet, GMC, Cadillac, Ford, Jeep, Bentley, Rolls-Royce and more)")
     L.append(f"- Branch 1 calls: {CFG['phone']} (also WhatsApp) and {CFG['branch1_phone']} · Map: {CFG['branch1_maps']}")
@@ -1324,12 +1322,12 @@ def build_arabic_branch(branch_schema, photos):
     schema["inLanguage"]="ar-AE"
     page(BRANCH_AR.lstrip("/"), "ورشة سيارات ألمانية وأوروبية وأمريكية في الشارقة | الرحال", desc,
          body, BRANCH_URL, schema=[entity, schema], image=BRANCH_HERO_FRONT.lstrip("/"),
-         lang="ar", html_attrs=B1_HTML, head_extra=branch_languages()+guide_assets(False)+hero_assets()+f'<script defer src="/assets/js/branch-ar.js?v={ASSET_VER}"></script>',
+         lang="ar", head_extra=branch_languages()+guide_assets(False)+hero_assets()+f'<script defer src="/assets/js/branch-ar.js?v={ASSET_VER}"></script>',
          breadcrumbs=[("الرئيسية","/"),("الفرع الأول",BRANCH_AR)])
 
 
 def build_branch():
-    # Every WhatsApp button is a direct chat link and the hours have no midday break.
+    # Every WhatsApp button is a direct chat link.
     PAGE_CTX.update(B1_CTX, directions=CFG['branch1_maps'])
     try:
         _build_branch_page()
@@ -1352,7 +1350,7 @@ def _build_branch_page():
     faults = "".join(f'<div class="br-fault"><h3>{e(mk)}</h3><p>{e(t)}</p></div>' for mk,t in BRANCH_FAULTS)
     svcs = "".join(f'<div class="feature">{I(ic)}<h3>{e(t)}</h3><p>{e(d)}</p></div>' for ic,t,d in BRANCH_SERVICES)
     rows = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td><td>{I("check")}<span>{e(c)}</span></td></tr>' for a,b,c in BRANCH_COMPARE)
-    hrs = "".join(f'<span class="hours-row"><span>{e(d)}</span><span>{e(t)}</span></span>' for d,t in PAGE_CTX['hours_lines'])
+    hrs = "".join(f'<span class="hours-row"><span>{e(d)}</span><span>{e(t)}</span></span>' for d,t in CFG['hours_lines'])
     maps = "https://www.google.com/maps/search/?api=1&query=Al+Rahal+Auto+Maintenance+Workshop+Jabel+Tarek+Street+Sharjah"
     faq_html, faq_schema = faq_block(BRANCH_FAQS, "Branch 1: questions owners ask")
     photos = f'''<div class="hero__media br-photos">
@@ -1450,7 +1448,7 @@ def _build_branch_page():
       "alternateName":["Al Rahal Branch 1","Al Rahal Auto Maintenance Branch 1 Sharjah"],
       "description":"Al Rahal Auto Maintenance Branch 1 in Sharjah services and repairs German, European, American and luxury cars, including Mercedes-Benz, AMG, BMW, MINI, Audi, Porsche, Volkswagen, Chevrolet, GMC, Cadillac, Ford, Jeep, Dodge, Ram, Bentley, Rolls-Royce and Maserati.",
       "url":CFG['url']+BRANCH_URL,"telephone":"+"+CFG['phone_intl'],"email":CFG['email'],"priceRange":"$$","image":CFG['url']+BRANCH_HERO_FRONT,
-      "address":lb.get("address"),"geo":{"@type":"GeoCoordinates","latitude":CFG['branch1_lat'],"longitude":CFG['branch1_lng']},"hasMap":CFG['branch1_maps'],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday"],"opens":"08:00","closes":"22:00"}],
+      "address":lb.get("address"),"geo":{"@type":"GeoCoordinates","latitude":CFG['branch1_lat'],"longitude":CFG['branch1_lng']},"hasMap":CFG['branch1_maps'],"openingHoursSpecification":lb.get("openingHoursSpecification"),
       "parentOrganization":{"@id":CFG['url']+"/#business"},"areaServed":[{"@type":"City","name":c} for c in ["Sharjah","Dubai","Ajman"]],
       "contactPoint":[{"@type":"ContactPoint","contactType":"customer service","telephone":"+"+CFG['phone_intl'],"url":f"https://wa.me/{CFG['phone_intl']}","areaServed":"AE","availableLanguage":["English","Arabic"]},{"@type":"ContactPoint","contactType":"customer service","telephone":"+"+CFG['branch1_phone_intl'],"areaServed":"AE","availableLanguage":["English","Arabic"]}],
       "knowsAbout":knows,
@@ -1458,7 +1456,7 @@ def _build_branch_page():
     page("branch-1/", "Mercedes, BMW, Porsche & American Car Garage | Al Rahal Sharjah",
          "Al Rahal Branch 1, Sharjah: Mercedes-Benz, BMW, Audi, Porsche, VW, Tahoe, Yukon and Escalade specialists. Dealer-level diagnostics, fixed price on WhatsApp.",
          body, BRANCH_URL, schema=[branch_schema, faq_schema], image=BRANCH_HERO_FRONT.lstrip("/"),
-         html_attrs=b1_html_attrs() + B1_HTML, head_extra=b1_head_extra() + guide_assets() + hero_assets() + branch_languages(),
+         html_attrs=b1_html_attrs(), head_extra=b1_head_extra() + guide_assets() + hero_assets() + branch_languages(),
          breadcrumbs=[("Home","/"),("Branch 1",BRANCH_URL)])
     build_arabic_branch(branch_schema, ar.localize(photos))
 
