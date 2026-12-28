@@ -8,7 +8,8 @@ import os, re, shutil, html, json, datetime
 from data import arabic as ar
 from data.sharjah import VISITS
 from data.services import SERVICES
-from data.service_guide import MAIN_GUIDE, BRANCH_GUIDE, LAND_ROVER_CARDS
+from data.service_guide import MAIN_GUIDE, BRANCH_GUIDE
+from data.land_rover import LAND_ROVER_CARDS, LAND_ROVER_PAGES
 from data.enquiries import ARTICLE_SERVICES, BRAND_TOPICS
 from data.content import MODELS, BRANDS, POSTS, TESTIMONIALS, GENERAL_FAQ, GALLERY
 from data.areas import AREAS, AREA_SERVICES
@@ -707,6 +708,7 @@ def ctx_tags(service=None, model=None):
 
 def service_page(s, m=None):
     """Service page, optionally specialised for a model (programmatic SEO)."""
+    if m: s = {**s, **LAND_ROVER_PAGES.get((s["slug"], m["slug"]), {})}
     slug = f"services/{s['slug']}/" + (f"{m['slug']}/" if m else "")
     car = m['name'] if m else "Range Rover & Land Rover"
     title_h = f"{e(s['name'])} <br>for {e(car)}" if m else f"{e(s['name'])} <br>for Range Rover & Land Rover"
@@ -715,8 +717,10 @@ def service_page(s, m=None):
     model_note = ""
     if m:
         model_note = f'''<h2>{e(s['name'])} on the {e(m['name'])}</h2><p>{e(m['intro'])}</p><p>Engines we cover on this model: {e(m['engines'])}. Production {e(m['years'])} ({e(m['short'])}). Faults we see most often on the {e(m['name'])} include {", ".join(e(x.lower()) for x in m['issues'][:3])}, and each is diagnosed with the model-specific procedure before any parts are recommended.</p>'''
+        if s.get("note"):
+            model_note = f'''<h2>{e(s['name'])} on the {e(m['name'])}</h2><p>{e(s['note'])}</p><p>Engines we cover on this model: {e(m['engines'])}. Production {e(m['years'])} ({e(m['short'])}). Each fault is diagnosed with the model-specific procedure before any parts are recommended.</p>'''
     faq_html, faq_schema = faq_block(s['faqs'])
-    related = "".join(f'<li><a href="/services/{x["slug"]}/{m["slug"]+"/" if m else ""}">{e(x["name"])} {I("arrow")}</a></li>' for x in SERVICES if x is not s)[:0] or "".join(f'<li><a href="/services/{x["slug"]}/{(m["slug"]+"/") if m else ""}">{e(x["name"])}<span>›</span></a></li>' for x in SERVICES[:12] if x is not s)
+    related = "".join(f'<li><a href="/services/{x["slug"]}/{m["slug"]+"/" if m else ""}">{e(x["name"])} {I("arrow")}</a></li>' for x in SERVICES if x["slug"] != s["slug"])[:0] or "".join(f'<li><a href="/services/{x["slug"]}/{(m["slug"]+"/") if m else ""}">{e(x["name"])}<span>›</span></a></li>' for x in SERVICES[:12] if x["slug"] != s["slug"])
     models_list = "".join(f'<a href="/services/{s["slug"]}/{x["slug"]}/">{e(x["name"])}</a>' for x in MODELS if x is not m)
     area_links = ('<h2>This service by area</h2><div class="tags">' + "".join(f'<a href="/locations/{a["slug"]}/{s["slug"]}/">{e(a["name"])}</a>' for a in AREAS) + '</div>') if s['slug'] in AREA_SERVICES else ''
     vehicle = f" for my {car}" if m else ""
