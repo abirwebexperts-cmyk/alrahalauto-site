@@ -3,14 +3,14 @@
 
 SERVICES = [
  dict(slug="range-rover-engine-repair", name="Engine Repair & Rebuild", icon="engine", featured=True,
-  short="Diagnosis, repair and full rebuilds for Range Rover petrol and diesel engines, including timing chains, head gaskets and low-compression faults.",
+  short="Diagnosis, repair and full rebuilds for Range Rover petrol and diesel engines, including timing belts and chains, head gaskets and low-compression faults.",
   intro=[
    "Range Rover engines are engineered for effortless torque, and they reward owners who service them properly. When something does go wrong, it rarely announces itself politely: a ticking on cold start, a coolant level that keeps dropping, a misfire that only appears under load. Our engine bay begins with evidence, not guesswork, running compression, leak-down and live data tests before a single bolt is touched.",
-   "We rebuild the 3.0 TDV6 and SDV6, the 5.0 supercharged V8, the 2.0 Ingenium petrol and diesel, and the older 4.4 TDV8 in-house. Timing chain stretch on the V6 diesel, crankshaft concerns on early 3.0 units, and stretch-bolt head sealing on the V8 are jobs we complete every week, using genuine or OE-equivalent components and factory torque procedures."],
-  includes=["Compression and cylinder leak-down testing","Timing chain and tensioner replacement","Head gasket, valve and cylinder head machining","Crankshaft, bearing and piston ring rebuilds","Turbocharger inspection and replacement","Oil pump, cooler and sump reseal","Post-repair road test and diagnostic report"],
+   "We rebuild the 3.0 TDV6 and SDV6, the 5.0 supercharged V8, the 2.0 Ingenium petrol and diesel, and the older 4.4 TDV8 in-house. Timing belts on the V6 diesel, crankshaft concerns on early 3.0 units, and stretch-bolt head sealing on the V8 are jobs we complete every week, using genuine or OE-equivalent components and factory torque procedures."],
+  includes=["Compression and cylinder leak-down testing","Timing belt, chain and tensioner replacement","Head gasket, valve and cylinder head machining","Crankshaft, bearing and piston ring rebuilds","Turbocharger inspection and replacement","Oil pump, cooler and sump reseal","Post-repair road test and diagnostic report"],
   signs=["Rattling or ticking noise on cold start","Blue or white smoke from the exhaust","Loss of power and reduced turbo boost","Engine warning light with misfire codes","Oil or coolant contamination on the dipstick"],
   faqs=[("Is it worth rebuilding a Range Rover engine rather than replacing it?","In most cases yes. A rebuild lets us renew only the worn components while keeping the original block and matched ancillaries, and it usually costs considerably less than a new or reconditioned long block. We will always show you the measurements and let you decide."),
-        ("How long does an engine rebuild take?","A timing chain job is typically two to three days. A full rebuild with machining is usually seven to ten working days, depending on parts availability and the machining required."),
+        ("How long does an engine rebuild take?","A timing belt or chain job is typically two to three days. A full rebuild with machining is usually seven to ten working days, depending on parts availability and the machining required."),
         ("Do you offer a warranty on engine work?","Yes. All engine repairs carry a parts and labour warranty, with the exact term confirmed in writing on your invoice before work starts.")]),
 
  dict(slug="range-rover-gearbox-repair", name="Gearbox & Transmission", icon="gearbox", featured=True,
@@ -181,7 +181,7 @@ SERVICES = [
  dict(slug="pre-purchase-inspection", name="Pre-Purchase Inspection", icon="inspection", featured=False,
   short="A 150-point inspection with full diagnostic scan, history check and written report before you buy a used Range Rover.",
   intro=[
-   "Buying a pre-owned Range Rover is exciting, and it is also where expensive mistakes are made. A car that looks immaculate can be hiding a stretched timing chain, a failing air suspension compressor or accident repairs. An hour on our lift can save you a five-figure repair bill.",
+   "Buying a pre-owned Range Rover is exciting, and it is also where expensive mistakes are made. A car that looks immaculate can be hiding an overdue timing belt or a stretched chain, a failing air suspension compressor or accident repairs. An hour on our lift can save you a five-figure repair bill.",
    "Our inspection covers engine, gearbox, driveline, suspension, brakes, body and paint depth, underbody corrosion, all electrical systems and a full diagnostic scan with fault history. You receive a written report with photos and an honest recommendation, and we are happy to negotiate with the seller on your behalf."],
   includes=["150-point mechanical and body inspection","Full diagnostic scan with stored fault history","Paint depth and accident repair check","Engine compression and leak checks","Air suspension and gearbox condition report","Written report with photos on the same day"],
   signs=["Considering a used Range Rover or Land Rover","Private sale with no service history","Vehicle imported from abroad","Unusual noise or warning on the test drive","Price seems too good to be true"],
@@ -189,14 +189,17 @@ SERVICES = [
         ("Can the seller bring the car to you?","Yes, most sellers are happy to. We can also send a technician to the seller's location for an additional fee."),
         ("What if the car fails the inspection?","We give you the facts and an estimated repair cost. Many buyers use the report to negotiate a fair price.")]),
 
- dict(slug="timing-chain-replacement", name="Timing Chain Replacement", icon="chain", featured=False,
-  short="Timing chain, guide and tensioner replacement for TDV6, SDV6, 5.0 V8 and Ingenium engines before failure occurs.",
+ # URL kept from when the page covered chains only. V6 diesels have belts; the 5.0 V8 and Ingenium have chains.
+ dict(slug="timing-chain-replacement", name="Timing Belt & Chain Replacement", icon="chain", featured=False,
+  short="Timing belt replacement for TDV6 and SDV6 diesels, and timing chain, guide and tensioner replacement for 5.0 V8 and Ingenium engines.",
   intro=[
-   "Timing chain wear is the single most important thing a Range Rover owner should know about. On the 3.0 V6 diesel and the 5.0 supercharged V8, stretched chains and worn tensioners are well documented, and a chain that jumps a tooth destroys the engine. The warning sign is a brief rattle on cold start that disappears within seconds.",
-   "We measure chain stretch with diagnostic timing data before recommending replacement, then fit genuine chains, guides, tensioners and crank sprockets using factory locking tools so the engine is timed exactly. The job is completed in-house with photographs of every stage for your records."],
-  includes=["Timing chain stretch measurement","Chain, guide and tensioner replacement","Crank and cam sprocket inspection","Front cover and seal replacement","Oil pump check and oil change","Post-repair timing verification"],
-  signs=["Rattle on cold start lasting a few seconds","Rough idle or misfire","Timing or camshaft correlation fault codes","Engine warning light","High mileage with no chain history"],
-  faqs=[("At what mileage should the timing chain be replaced?","On TDV6 and SDV6 engines we recommend inspection at 120,000 km and replacement when stretch is measured. On the 5.0 V8, tensioners are often the weak point and should be checked at 100,000 km."),
+   "Whether your engine has a timing belt or a timing chain decides how it should be looked after. The 2.7 and 3.0 V6 diesels use a front belt for the camshafts and a rear belt for the fuel pump, and both are replaced on schedule. The 5.0 V8 and the Ingenium engines use chains, which are replaced when they wear. Either way, an engine that loses its timing can be destroyed.",
+   "On belt engines we check the age, mileage and service history, then fit new belts and tensioners. On chain engines we measure chain stretch with diagnostic timing data before recommending replacement, then fit genuine chains, guides, tensioners and sprockets. Factory locking tools keep the engine timed exactly, and the job is completed in-house with photographs of every stage for your records."],
+  includes=["Front and rear timing belt replacement on V6 diesels","Belt tensioner and idler replacement","Timing chain stretch measurement on V8 and Ingenium","Chain, guide and tensioner replacement","Front cover and seal replacement","Oil pump check and oil change","Post-repair timing verification"],
+  signs=["Belts due by age or mileage","No record of the last belt change","Rattle on cold start on a chain engine","Rough idle or misfire","Timing or camshaft correlation fault codes","Engine warning light"],
+  faqs=[("Does my car have a timing belt or a timing chain?","The 2.7 and 3.0 TDV6 and SDV6 diesels have timing belts. The 5.0 V8 and the Ingenium engines have timing chains. Send us the model, year and engine on WhatsApp and we will confirm which one you have."),
+        ("When should the timing belts be replaced?","Land Rover's normal schedule for the 3.0 V6 diesel is every seven years or 180,000 km, whichever comes first, and sooner for hard use. If there is no record of the last change, treat the belts as due."),
+        ("When should a timing chain be replaced?","When stretch or tensioner wear is measured, not by mileage alone. On the 5.0 V8, tensioners are often the weak point and should be checked at 100,000 km."),
         ("Is a timing chain rattle urgent?","Yes. It usually means the tensioner is no longer keeping the chain tight. Please do not ignore it."),
         ("How long does the job take?","Two to three working days depending on engine and access.")]),
 

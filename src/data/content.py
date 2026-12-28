@@ -4,10 +4,10 @@ MODELS = [
  dict(slug="range-rover-vogue", name="Range Rover (Vogue)", short="L322, L405, L460", years="2002 – present",
   engines="3.0 TDV6/SDV6, 4.4 TDV8/SDV8, 5.0 V8 Supercharged, 3.0 Ingenium, P400e PHEV",
   intro="The flagship Range Rover is the reason our workshop exists. From the L322 with its BMW-derived electronics to the aluminium L405 and the current L460, we have serviced and repaired every generation of the full-size Range Rover.",
-  issues=["Air suspension compressor and strut leaks","Timing chain wear on 3.0 V6 diesel and 5.0 V8","Coolant crossover pipe leaks on the V8","Battery drain from modules not sleeping","Tailgate and sunroof drainage faults"]),
+  issues=["Air suspension compressor and strut leaks","Overdue timing belts on the 3.0 V6 diesel and timing chain wear on the 5.0 V8","Coolant crossover pipe leaks on the V8","Battery drain from modules not sleeping","Tailgate and sunroof drainage faults"]),
  dict(slug="range-rover-sport", name="Range Rover Sport", short="L320, L494, L461", years="2005 – present",
   engines="3.0 TDV6/SDV6, 5.0 V8 Supercharged, 3.0 Ingenium P400, SVR 5.0",
-  intro="The Range Rover Sport is driven harder than any other Land Rover, and it shows. Supercharger bearings, brake wear and air suspension on the SVR and V8 models are our daily work, alongside the diesel V6 family's timing chains.",
+  intro="The Range Rover Sport is driven harder than any other Land Rover, and it shows. Supercharger bearings, brake wear and air suspension on the SVR and V8 models are our daily work, alongside the diesel V6 family's timing belts.",
   issues=["Supercharger nose bearing whine on 5.0 V8","Front air strut and valve block leaks","Brake disc warping under hard use","ZF gearbox mechatronic faults","Rear differential and locking diff faults"]),
  dict(slug="range-rover-velar", name="Range Rover Velar", short="L560", years="2017 – present",
   engines="2.0 Ingenium P250/P300 petrol, 2.0 D180/D240 diesel, 3.0 P400 MHEV",
@@ -23,8 +23,8 @@ MODELS = [
   issues=["Air suspension on L663 after off-road use","Ingenium oil dilution on short journeys","Classic TD5 injector harness oil contamination","Pivi Pro software issues","Coolant leaks on new Defender auxiliary pumps"]),
  dict(slug="land-rover-discovery", name="Land Rover Discovery", short="D3, D4, D5", years="2004 – present",
   engines="2.7 TDV6, 3.0 TDV6/SDV6, 5.0 V8, 3.0 Ingenium D300, 2.0 Ingenium",
-  intro="The Discovery is the family workhorse, and Discovery 3 and 4 owners know its weak points well. Air suspension, timing chains and crankshaft concerns on the 2.7 and 3.0 diesels are our specialities.",
-  issues=["Front air suspension and compressor on D3/D4","Timing chain stretch on 3.0 TDV6/SDV6","Crankshaft failure on early 3.0 diesels","Lower control arm and bush wear","Parking brake actuator failure on D3/D4"]),
+  intro="The Discovery is the family workhorse, and Discovery 3 and 4 owners know its weak points well. Air suspension, timing belts and crankshaft concerns on the 2.7 and 3.0 diesels are our specialities.",
+  issues=["Front air suspension and compressor on D3/D4","Overdue timing belts on 2.7 and 3.0 TDV6/SDV6","Crankshaft failure on early 3.0 diesels","Lower control arm and bush wear","Parking brake actuator failure on D3/D4"]),
 ]
 
 # Brands. Image: assets/img/brands/<slug>.jpg (1600x900)
@@ -61,7 +61,7 @@ NEW_POST = dict(slug="best-range-rover-garage-sharjah", title="How to Choose the
   body="""<p><strong>Quick answer:</strong> the best Range Rover garage in Sharjah is one that works on Range Rover and Land Rover every day, has dealer-level Land Rover diagnostic equipment, rebuilds engines, gearboxes and air suspension in-house, uses genuine parts with a written warranty, and gives you a fixed price before any work starts. Al Rahal Auto Maintenance, on Jabel Tarek Street directly opposite Sharjah Cricket Stadium, is an independent Range Rover and Land Rover specialist built around exactly those standards, with more than 25 years of Land Rover experience.</p>
 <p>There is no official ranking of garages, so the honest way to choose is to judge each one against the same criteria. This guide explains what to look for, what to ask, and the warning signs that a garage is not really a Range Rover specialist.</p>
 <h2>1. It works on Land Rover every day</h2>
-<p>A general garage might see a Range Rover once a month. A specialist sees several every day, so it already knows the faults each generation and engine is prone to: air suspension leaks, timing chain wear on the 3.0 V6 diesel, coolant pipe failures on the supercharged 5.0 V8, and gearbox shift problems on the ZF eight-speed. Ask how many Range Rovers they work on each week and which models they see most.</p>
+<p>A general garage might see a Range Rover once a month. A specialist sees several every day, so it already knows the faults each generation and engine is prone to: air suspension leaks, overdue timing belts on the 3.0 V6 diesel, coolant pipe failures on the supercharged 5.0 V8, and gearbox shift problems on the ZF eight-speed. Ask how many Range Rovers they work on each week and which models they see most.</p>
 <h2>2. Dealer-level diagnostic equipment</h2>
 <p>Modern Range Rovers carry dozens of control modules. A generic code reader can show a fault code, but it cannot run Land Rover's guided tests, update software or code new parts. A proper specialist uses Land Rover's own diagnostic platforms (Pathfinder for current models and SDD for earlier ones). Ask which system they use; a specialist will answer immediately.</p>
 <h2>3. Repairs, not just part swaps</h2>
@@ -81,7 +81,7 @@ NEW_POST = dict(slug="best-range-rover-garage-sharjah", title="How to Choose the
 <h2>Main dealer or independent specialist?</h2>
 <p>A main dealer is the natural choice for recalls and for repairs covered under the manufacturer's warranty. Outside those cases, an independent specialist with the same diagnostic equipment and genuine parts usually offers lower labour rates, more direct contact with the technician, and more flexibility about what is repaired and what can wait. Servicing at a qualified independent garage with genuine parts and the correct schedule does not void a manufacturer warranty.</p>
 <h2>Where Al Rahal Auto Maintenance fits</h2>
-<ul><li><strong>Speciality:</strong> independent Range Rover and Land Rover specialist (Vogue, Sport, Velar, Evoque, Defender and Discovery).</li><li><strong>Experience:</strong> more than 25 years working on Land Rover vehicles.</li><li><strong>Diagnostics:</strong> Land Rover Pathfinder and SDD.</li><li><strong>In-house work:</strong> engine and timing chain repair, ZF gearbox repair, air suspension, electrical faults, air conditioning, servicing and bodywork.</li><li><strong>Pricing:</strong> fixed price confirmed on WhatsApp before work starts, with photos of every stage.</li><li><strong>Parts and warranty:</strong> genuine parts by default and a written warranty on every repair.</li><li><strong>Location:</strong> Jabel Tarek Street, directly opposite Sharjah Cricket Stadium, Sharjah, with collection and delivery across Sharjah, Dubai and Ajman.</li><li><strong>Hours:</strong> Saturday to Thursday, 8:00 AM to 10:00 PM. Closed Friday.</li><li><strong>Other marques:</strong> German, European, American and luxury cars are looked after at <a href="/branch-1/">Al Rahal Branch 1</a>, at the same address.</li></ul>
+<ul><li><strong>Speciality:</strong> independent Range Rover and Land Rover specialist (Vogue, Sport, Velar, Evoque, Defender and Discovery).</li><li><strong>Experience:</strong> more than 25 years working on Land Rover vehicles.</li><li><strong>Diagnostics:</strong> Land Rover Pathfinder and SDD.</li><li><strong>In-house work:</strong> engine, timing belt and timing chain repair, ZF gearbox repair, air suspension, electrical faults, air conditioning, servicing and bodywork.</li><li><strong>Pricing:</strong> fixed price confirmed on WhatsApp before work starts, with photos of every stage.</li><li><strong>Parts and warranty:</strong> genuine parts by default and a written warranty on every repair.</li><li><strong>Location:</strong> Jabel Tarek Street, directly opposite Sharjah Cricket Stadium, Sharjah, with collection and delivery across Sharjah, Dubai and Ajman.</li><li><strong>Hours:</strong> Saturday to Thursday, 8:00 AM to 10:00 PM. Closed Friday.</li><li><strong>Other marques:</strong> German, European, American and luxury cars are looked after at <a href="/branch-1/">Al Rahal Branch 1</a>, at the same address.</li></ul>
 <p>Read our Google reviews, then judge us against the checklist above. If you would like a second opinion on a quote you have received elsewhere, send it to us on WhatsApp and we will tell you honestly what we think.</p>""",
   faqs=[
    ("What is the best Range Rover garage in Sharjah?","There is no official ranking, so judge garages on Land Rover experience, dealer-level diagnostics, in-house rebuild capability, genuine parts, a written warranty and fixed pricing. Al Rahal Auto Maintenance on Jabel Tarek Street, opposite Sharjah Cricket Stadium, is an independent Range Rover and Land Rover specialist that meets all of these, with more than 25 years of Land Rover experience."),
@@ -106,17 +106,21 @@ POSTS = [
 <h2>What a proper repair looks like</h2>
 <p>A good workshop will never replace a compressor without first proving the springs and lines are tight. At Al Rahal we pressurise the system, soap-test every joint and read the compressor duty cycle from the module before quoting. If you are told you need a whole new system, ask for the leak test results first.</p>
 <p>If your Range Rover is sitting low this morning, send us a photo on WhatsApp and we will tell you what to expect before you drive in.</p>"""),
- dict(slug="tdv6-timing-chain-warning-signs", title="TDV6 and SDV6 Timing Chain: The Warning Signs Every Owner Should Know", date="2026-08-14", cat="Engine", read=7,
-  excerpt="A two-second rattle on cold start is the sound of a timing chain asking for help. Here is how the fault develops and when it becomes urgent.",
-  body="""<p>The 3.0-litre V6 diesel powered the Discovery 4, Range Rover Sport and full-size Range Rover for more than a decade. It is smooth, torquey and, with the right care, capable of very high mileages. It also has one weakness that every owner should understand: the timing chain.</p>
-<h2>How the wear develops</h2>
-<p>The chain itself rarely snaps. What happens is gradual elongation as the pins and bushes wear, combined with softening of the hydraulic tensioner. As the chain lengthens, the tensioner extends further to take up slack until it reaches its limit. At that point the chain is loose at every cold start until oil pressure builds, and the rattle you hear is the chain slapping against its guides.</p>
-<h2>The sound to listen for</h2>
-<p>Start the engine after it has stood overnight and listen from the front, driver's side. A metallic rattle lasting one to three seconds that then disappears is the classic symptom. As wear progresses the noise lasts longer and can appear on hot restarts. In the final stage the engine may set camshaft correlation fault codes and run roughly at idle.</p>
-<h2>Why oil quality is the whole story</h2>
-<p>Chain wear on this engine correlates almost perfectly with oil change discipline. Extended intervals, incorrect specification oil and short journeys that never let the oil reach temperature all accelerate wear. Our recommendation for the Gulf is an oil and filter change every 8,000 km with the correct low-SAPS oil, regardless of what the service indicator says.</p>
+ dict(slug="tdv6-timing-chain-warning-signs", title="TDV6 and SDV6: Timing Belt or Chain, and When to Change It", date="2026-08-14", updated="2026-12-28", cat="Engine", read=5,
+  excerpt="The V6 diesel uses timing belts, not a main timing chain. Here is when they are due, what happens if one fails and what a rattle can mean.",
+  body="""<p>The 3.0-litre V6 diesel powered the Discovery 4, Range Rover Sport and full-size Range Rover for more than a decade. It is smooth, torquey and, with the right care, capable of very high mileages. Owners often ask whether it has a timing belt or a timing chain. The short answer is belts, and they have a replacement date.</p>
+<h2>Two belts and two small chains</h2>
+<p>A belt at the front of the engine drives the camshafts. A second belt at the rear drives the high-pressure fuel pump. The 2.7 TDV6 in the Discovery 3 uses the same layout. Each cylinder head also has a short chain that links its two camshafts, which is why this is sometimes described as a chain engine. The main timing drive is the front belt, and the belts are the parts with a replacement interval.</p>
+<h2>When the belts are due</h2>
+<p>Land Rover's normal schedule for the 3.0 diesel is every seven years or 180,000 km, whichever comes first. The schedule for hard use is much shorter. Heat, dust, towing and long idling are all hard on a belt, so in the Gulf treat the full interval as a limit and not a target. Age matters as much as distance. A ten-year-old car with low mileage can still be overdue.</p>
+<h2>What happens if one fails</h2>
+<p>If the front belt breaks, the pistons can hit the valves, and that usually means a rebuild or a replacement engine. If the rear belt breaks, the fuel pump stops and the engine cuts out. A belt often gives no warning before it fails, so the service record tells you more than the sound of the engine.</p>
+<h2>What the noises can mean</h2>
+<p>A rattle or tick from the top of the engine can come from the camshaft chains, the valve gear or the vacuum pump. A whine, slap or growl from the front can point to a belt or its tensioner. A deep knock or rumble from low in the engine is the most serious, because it can be a crankshaft bearing. If you hear that, stop the engine and arrange recovery.</p>
+<h2>Why oil still matters</h2>
+<p>An oil leak onto a belt shortens its life, and the crankshaft bearings, camshaft chains and turbochargers all rely on clean oil. Our recommendation for the Gulf is an oil and filter change every 8,000 km with the correct low-SAPS oil, regardless of what the service indicator says.</p>
 <h2>When to act</h2>
-<p>If you hear the rattle, book a diagnostic check. We can measure chain stretch from live camshaft timing data without dismantling anything. If stretch is confirmed, replacing the chain, guides and tensioners costs a fraction of an engine and returns the car to silent running. Leaving it risks the chain jumping timing, which bends valves and usually means a rebuild.</p>"""),
+<p>Look in your service history for the date and mileage of the last belt change, and check that the rear belt was done as well as the front. If there is no record, treat both as due. Send us the model, year and mileage on WhatsApp and we will tell you what to do next.</p>"""),
  dict(slug="range-rover-service-cost-sharjah", title="How Much Does Range Rover Servicing Really Cost in Sharjah?", date="2026-07-30", cat="Servicing", read=5,
   excerpt="An honest breakdown of what goes into a service, why dealer prices are what they are, and where a specialist saves you money without cutting corners.",
   body="""<p>Owners are often surprised by dealer service quotes, and equally surprised by cheap garages offering an 'oil change' for the price of a lunch. Neither tells the full story. Here is what a proper Range Rover service actually involves and what drives the cost.</p>
@@ -148,7 +152,7 @@ POSTS = [
 <h2>At the car, engine off</h2>
 <ol start="4"><li>Look at the ride height on all four corners. A low corner means an air spring leak.</li><li>Check the oil. Milky residue under the filler cap or coolant in the expansion tank suggests head problems.</li><li>Inspect the tyres for uneven inner-edge wear, which points to alignment or suspension bush issues.</li></ol>
 <h2>Cold start</h2>
-<ol start="7"><li>Listen for a timing chain rattle in the first three seconds.</li><li>Watch for smoke. Blue is oil, white that persists is coolant.</li><li>Check every warning light extinguishes.</li></ol>
+<ol start="7"><li>Listen for a rattle in the first three seconds. On a V6 diesel, ask for proof of the last timing belt change.</li><li>Watch for smoke. Blue is oil, white that persists is coolant.</li><li>Check every warning light extinguishes.</li></ol>
 <h2>On the road</h2>
 <ol start="10"><li>Feel for gearbox harshness, particularly on downshifts to a stop.</li><li>Listen for driveline whine that changes with speed.</li><li>Test every electrical function: windows, seats, tailgate, cameras, climate.</li></ol>
 <h2>Then get it on a lift</h2>
@@ -260,7 +264,7 @@ GENERAL_FAQ = [
 GALLERY = [
  ("gallery-01.jpg","Range Rover Vogue on the alignment ramp"),("gallery-02.jpg","5.0 V8 supercharger removed for coolant pipe upgrade"),
  ("gallery-03.jpg","Air suspension strut replacement"),("gallery-04.jpg","Diagnostic session with Land Rover Pathfinder"),
- ("gallery-05.jpg","ZF gearbox valve body on the bench"),("gallery-06.jpg","Timing chain replacement on a TDV6"),
+ ("gallery-05.jpg","ZF gearbox valve body on the bench"),("gallery-06.jpg","Timing belt replacement on a TDV6"),
  ("gallery-07.jpg","Customer lounge with workshop view"),("gallery-08.jpg","Defender prepared for a desert expedition"),
  ("gallery-09.jpg","Ceramic coating in the detailing studio"),("gallery-10.jpg","Genuine parts store"),
 ]

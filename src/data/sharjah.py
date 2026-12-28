@@ -15,7 +15,7 @@ VISITS = {
         "A sound heard only on the first start of the day may have disappeared by the time you arrive on Jabel Tarek Street. Mention this when arranging your visit so the workshop can plan the inspection. Share an existing recording if you have one.",
         "Does an engine noise mean I need a rebuild?",
         "A noise alone does not establish the repair. Share the model, engine, mileage and when you first noticed it. We explain the findings and proposed work before asking for approval.",
-        "/services/timing-chain-replacement/", "See what a timing chain inspection covers"),
+        "/services/timing-chain-replacement/", "See what a timing belt or chain inspection covers"),
     "range-rover-gearbox-repair": (
         "Range Rover Gearbox Repair in Sharjah | Al Rahal",
         "Delayed engagement, rough shifts or a gearbox warning? Tell our Sharjah workshop when it happens for a Range Rover transmission assessment.",

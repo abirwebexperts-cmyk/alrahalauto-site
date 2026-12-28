@@ -180,7 +180,7 @@ def booking_dialog():
     vehicle_opts = "".join(f'<optgroup label="{e(b)}">'+"".join(f'<option>{e(m)}</option>' for m in ms)+'</optgroup>' for b,ms in models_by_brand)
     years = "".join(f'<option>{y}</option>' for y in range(datetime.date.today().year+1, 1999, -1))
     svc_groups = [("Servicing & diagnostics",["Periodic Service & Oil Change","Computer Diagnostics","Pre-Purchase Inspection","Battery Replacement"]),
-                  ("Engine & drivetrain",["Engine Repair & Rebuild","Timing Chain Replacement","Turbocharger Repair","Gearbox & Transmission","Transfer Case & Differentials","Engine & Gearbox Mounts","Oil Leak Repair","Fuel System & Injectors","Cooling System & Overheating","Exhaust & DPF Cleaning"]),
+                  ("Engine & drivetrain",["Engine Repair & Rebuild","Timing Belt & Chain Replacement","Turbocharger Repair","Gearbox & Transmission","Transfer Case & Differentials","Engine & Gearbox Mounts","Oil Leak Repair","Fuel System & Injectors","Cooling System & Overheating","Exhaust & DPF Cleaning"]),
                   ("Chassis & comfort",["Air Suspension Repair","Brake Service & Repair","Steering & Rack Repair","Wheel Alignment & Tyres","Air Conditioning Service","Electrical & Wiring Repair","Infotainment & Electronics"]),
                   ("Body & appearance",["Body Repair & Paint","Detailing & Ceramic Coating"]),
                   ("Not sure",["I'm not sure — please advise"])]
@@ -854,7 +854,7 @@ def build_blog():
   <div class="aside__box"><h3>Related services</h3><ul role="list">{"".join(f'<li><a href="/services/{s["slug"]}/">{e(s["name"])}<span>›</span></a></li>' for s in related_services)}</ul></div></aside>
 </div></section>
 <section class="section section--bone related"><div class="wrap"><h2>Keep reading</h2><div class="grid grid--3 mt-6">{rel}</div></div></section>''' + book_band()
-        schema = {"@context":"https://schema.org","@type":"BlogPosting","headline":p['title'],"description":p['excerpt'],"datePublished":p['date'],"dateModified":p['date'],"image":f"{CFG['url']}/assets/img/blog/{p['slug']}.jpg","author":{"@type":"Organization","name":CFG['name']},"publisher":{"@id":CFG['url']+"/#business"},"mainEntityOfPage":f"{CFG['url']}/blog/{p['slug']}/"}
+        schema = {"@context":"https://schema.org","@type":"BlogPosting","headline":p['title'],"description":p['excerpt'],"datePublished":p['date'],"dateModified":p.get('updated', p['date']),"image":f"{CFG['url']}/assets/img/blog/{p['slug']}.jpg","author":{"@type":"Organization","name":CFG['name']},"publisher":{"@id":CFG['url']+"/#business"},"mainEntityOfPage":f"{CFG['url']}/blog/{p['slug']}/"}
         page(f"blog/{p['slug']}/", f"{p['title']} | {CFG['short']}", p['excerpt'], body, "/blog/", schema=[schema, post_faq_schema] if post_faq_schema else schema, image=f"assets/img/blog/{p['slug']}.jpg", breadcrumbs=[("Home","/"),("Blog","/blog/"),(p['title'], f"/blog/{p['slug']}/")], kind="article")
 
 def build_about():

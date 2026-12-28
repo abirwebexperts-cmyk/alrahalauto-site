@@ -79,7 +79,7 @@ LABELS = {
     "Chassis & comfort":"التعليق وتجهيزات الراحة","Body & appearance":"الهيكل والطلاء","Not sure":"غير متأكد",
     "Periodic Service & Oil Change":"صيانة دورية وتغيير الزيت","Computer Diagnostics":"فحص بالكمبيوتر",
     "Pre-Purchase Inspection":"فحص قبل الشراء","Battery Replacement":"تغيير البطارية",
-    "Engine Repair & Rebuild":"إصلاح المحرك وتوضيبه","Timing Chain Replacement":"تغيير جنزير التوقيت",
+    "Engine Repair & Rebuild":"إصلاح المحرك وتوضيبه","Timing Belt & Chain Replacement":"تغيير سير وجنزير التوقيت",
     "Turbocharger Repair":"إصلاح التيربو","Gearbox & Transmission":"إصلاح القير وناقل الحركة",
     "Transfer Case & Differentials":"علبة التحويل والدفرنس","Engine & Gearbox Mounts":"كراسي المحرك والقير",
     "Oil Leak Repair":"إصلاح تسريب الزيت","Fuel System & Injectors":"نظام الوقود والبخاخات",

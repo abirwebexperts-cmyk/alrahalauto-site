@@ -25,7 +25,7 @@
 - [Contact & booking](https://www.alrahalauto.ae/contact/)
 
 ## Services
-- [Engine Repair & Rebuild](https://www.alrahalauto.ae/services/range-rover-engine-repair/): Diagnosis, repair and full rebuilds for Range Rover petrol and diesel engines, including timing chains, head gaskets and low-compression faults.
+- [Engine Repair & Rebuild](https://www.alrahalauto.ae/services/range-rover-engine-repair/): Diagnosis, repair and full rebuilds for Range Rover petrol and diesel engines, including timing belts and chains, head gaskets and low-compression faults.
 - [Gearbox & Transmission](https://www.alrahalauto.ae/services/range-rover-gearbox-repair/): ZF 8-speed automatic diagnostics, valve body repair, mechatronic units, fluid services and full transmission rebuilds.
 - [Air Suspension Repair](https://www.alrahalauto.ae/services/air-suspension-repair/): Compressors, air struts, valve blocks, height sensors and leak tracing for every air-sprung Range Rover and Land Rover.
 - [Brake Service & Repair](https://www.alrahalauto.ae/services/brake-service/): Pads, discs, calipers, electronic parking brakes and brake fluid services with genuine and Brembo components.
@@ -42,7 +42,7 @@
 - [Exhaust & DPF Cleaning](https://www.alrahalauto.ae/services/exhaust-dpf-repair/): DPF regeneration and cleaning, EGR valve service, AdBlue system repair and exhaust replacement.
 - [Infotainment & Electronics](https://www.alrahalauto.ae/services/infotainment-repair/): Pivi Pro and InControl Touch repairs, screen replacement, camera systems, Meridian audio and software updates.
 - [Pre-Purchase Inspection](https://www.alrahalauto.ae/services/pre-purchase-inspection/): A 150-point inspection with full diagnostic scan, history check and written report before you buy a used Range Rover.
-- [Timing Chain Replacement](https://www.alrahalauto.ae/services/timing-chain-replacement/): Timing chain, guide and tensioner replacement for TDV6, SDV6, 5.0 V8 and Ingenium engines before failure occurs.
+- [Timing Belt & Chain Replacement](https://www.alrahalauto.ae/services/timing-chain-replacement/): Timing belt replacement for TDV6 and SDV6 diesels, and timing chain, guide and tensioner replacement for 5.0 V8 and Ingenium engines.
 - [Engine & Gearbox Mounts](https://www.alrahalauto.ae/services/engine-mount-replacement/): Hydraulic engine mount and gearbox mount replacement to remove vibration and clunks.
 - [Oil Leak Repair](https://www.alrahalauto.ae/services/oil-leak-repair/): Precise leak tracing and repair of sumps, rocker covers, rear main seals, oil coolers and timing covers.
 - [Fuel System & Injectors](https://www.alrahalauto.ae/services/fuel-system-repair/): High-pressure fuel pump, injector testing and replacement, fuel filter and low-pressure system repairs.
@@ -63,7 +63,7 @@
 ## Guides
 - [How to Choose the Best Range Rover Garage in Sharjah](https://www.alrahalauto.ae/blog/best-range-rover-garage-sharjah/): A clear, practical checklist for choosing a Range Rover or Land Rover garage in Sharjah: the questions to ask, the red flags, and what a genuine specialist looks like.
 - [Why Range Rover Air Suspension Fails in the UAE (and How to Prevent It)](https://www.alrahalauto.ae/blog/range-rover-air-suspension-problems-uae/): Heat, sand and short trips are a brutal combination for air suspension. Here is what actually fails, in what order, and the habits that add years to the system.
-- [TDV6 and SDV6 Timing Chain: The Warning Signs Every Owner Should Know](https://www.alrahalauto.ae/blog/tdv6-timing-chain-warning-signs/): A two-second rattle on cold start is the sound of a timing chain asking for help. Here is how the fault develops and when it becomes urgent.
+- [TDV6 and SDV6: Timing Belt or Chain, and When to Change It](https://www.alrahalauto.ae/blog/tdv6-timing-chain-warning-signs/): The V6 diesel uses timing belts, not a main timing chain. Here is when they are due, what happens if one fails and what a rattle can mean.
 - [How Much Does Range Rover Servicing Really Cost in Sharjah?](https://www.alrahalauto.ae/blog/range-rover-service-cost-sharjah/): An honest breakdown of what goes into a service, why dealer prices are what they are, and where a specialist saves you money without cutting corners.
 - [The 'Lifetime' Gearbox Fluid Myth](https://www.alrahalauto.ae/blog/range-rover-gearbox-fluid-lifetime-myth/): ZF, the company that builds the gearbox, recommends a fluid change. Here is why the phrase 'sealed for life' costs owners so much money.
 - [Buying a Used Range Rover: The 12-Point Checklist We Use](https://www.alrahalauto.ae/blog/buying-used-range-rover-checklist/): Before you fall in love with the paint colour, run through the checks our technicians perform on every pre-purchase inspection.
