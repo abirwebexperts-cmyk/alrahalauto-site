@@ -489,7 +489,7 @@
   .ft-hours__row span:last-child{color:color-mix(in oklab,var(--ivory) 85%,transparent)}
   .ft-hours__row:last-child span:last-child{color:var(--bronze-2);font-weight:700}
   .ft__cta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;padding:1.2rem 1.5rem;border:1px solid var(--line);border-radius:var(--radius-lg);background:color-mix(in oklab,var(--ivory) 4%,transparent);margin-block-end:var(--sp-6)}
-  .ft__cta div{display:grid;gap:.15rem}
+  .ft__cta div{display:grid;gap:.15rem;margin-inline-end:auto}
   .ft__cta strong{font-family:var(--font-display);font-weight:500;font-size:var(--fs-1)}
   .ft__cta span{color:var(--muted);font-size:var(--fs--1)}
   .ft__bottom{border-block-start:1px solid var(--line);padding-block:1.4rem 2rem;display:grid;gap:.8rem 2rem;font-size:.78rem;color:var(--muted);align-items:center}
