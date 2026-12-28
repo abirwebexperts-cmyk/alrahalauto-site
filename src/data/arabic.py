@@ -2,6 +2,10 @@
 import html
 import re
 
+# WhatsApp messages. {make} is filled in from the make link or the make menu.
+MSG = "السلام عليكم، أرغب في حجز موعد في الفرع الأول. سيارتي: "
+MSG_MAKE = "السلام عليكم، أرغب في حجز موعد في الفرع الأول لسيارتي {make}. الموديل وسنة الصنع: "
+
 MAKES = {
     "Mercedes-Benz":"مرسيدس بنز", "Mercedes-AMG":"مرسيدس AMG", "Maybach":"مايباخ",
     "BMW":"بي إم دبليو", "BMW M":"بي إم دبليو M", "MINI":"ميني", "Audi":"أودي",
@@ -27,7 +31,7 @@ ISSUES = [
     ("صوت في نظام التعليق","أسمع صوتاً من نظام التعليق"),
 ]
 FAQ = [
-    ("هل أحتاج إلى معرفة اسم القطعة قبل الحجز؟","لا. صف لنا ما لاحظته ومتى بدأ، واختر «أحتاج إلى مساعدة في تحديد الخدمة» عند الحجز إذا لم تكن متأكداً."),
+    ("هل أحتاج إلى معرفة اسم القطعة قبل الحجز؟","لا. صف لنا على واتساب ما لاحظته ومتى بدأ، ونحن نحدد الفحص المناسب لسيارتك."),
     ("كيف أعرف تكلفة الإصلاح؟","نفحص السيارة ونشرح لك نتيجة الفحص. نرسل عرض السعر على واتساب وننتظر موافقتك قبل بدء الإصلاح."),
     ("هل يمكنني التواصل بالعربية؟","نعم، يمكنك الاتصال بنا أو مراسلتنا بالعربية على واتساب. اذكر نوع السيارة والموديل وسنة الصنع وسبب الزيارة."),
     ("أين يقع الفرع الأول؟","في شارع جبل طارق، مقابل استاد الشارقة للكريكيت. ابحث عن اللوحة الصفراء التي تحمل اسم الرحال ورقم الفرع 1."),
@@ -37,8 +41,7 @@ LABELS = {
     **MAKES,
     "Skip to content":"انتقل إلى المحتوى", "Opening hours":"ساعات العمل",
     "Checking hours…":"جارٍ التحقق من الدوام…", "Sat – Thu":"السبت إلى الخميس",
-    "8:00 AM – 1:00 PM":"٨ صباحاً إلى ١ ظهراً", "4:00 PM – 9:00 PM":"٤ عصراً إلى ٩ مساءً",
-    "1:00 PM – 4:00 PM":"١ ظهراً إلى ٤ عصراً", "Friday closed":"الجمعة مغلق",
+    "8:00 AM – 10:00 PM":"٨ صباحاً إلى ١٠ مساءً", "Friday closed":"الجمعة مغلق",
     "WhatsApp":"واتساب", "Main":"القائمة الرئيسية","Mobile":"قائمة الهاتف",
     "Open menu":"فتح القائمة","Close menu":"إغلاق القائمة","Book on":"احجز عبر",
     "Call now":"اتصل الآن","Contact":"تواصل معنا","Services":"الخدمات","Models":"الطرازات",
@@ -51,9 +54,9 @@ LABELS = {
     "Al Rahal Auto Maintenance – Branch 1,":"الرحال لصيانة السيارات، الفرع الأول،",
     "Jabel Tarek Street, opposite Sharjah Cricket Stadium,":"شارع جبل طارق، مقابل استاد الشارقة للكريكيت،",
     "Sharjah, United Arab Emirates":"الشارقة، الإمارات العربية المتحدة",
-    "Get directions":"موقع الفرع", "Break":"استراحة","Reopen":"الفترة المسائية",
+    "Get directions":"موقع الفرع",
     "Friday":"الجمعة","Closed":"مغلق","Ready to book?":"هل ترغب في الحجز؟",
-    "Three quick steps, straight to our WhatsApp.":"ثلاث خطوات لإرسال طلبك عبر واتساب.",
+    "Tell us your car and we reply on WhatsApp.":"أخبرنا عن سيارتك ونرد عليك على واتساب.",
     "Independent specialist workshop. Not affiliated with Jaguar Land Rover Limited; vehicle names are used for identification only.":"ورشة مستقلة غير تابعة لشركة جاكوار لاند روفر المحدودة. تُذكر أسماء السيارات للتعريف بها فقط.",
     "Book on WhatsApp":"احجز عبر واتساب","Book your service":"احجز موعداً","Close":"إغلاق",
     "Vehicle":"السيارة","Service & time":"الخدمة والموعد","Your details":"بياناتك",
@@ -64,7 +67,7 @@ LABELS = {
     "e.g. rattle on cold start, sinks on the rear left overnight, AC not cold in traffic":"مثلاً، يضعف تبريد المكيف عند الوقوف في الزحام",
     "Preferred date":"التاريخ المناسب","Preferred time":"الوقت المناسب",
     "Please choose a time slot.":"اختر وقتاً للزيارة.",
-    "Saturday – Thursday · 8:00 AM – 1:00 PM & 4:00 PM – 9:00 PM · Friday closed":"السبت إلى الخميس من ٨ صباحاً إلى ١ ظهراً ومن ٤ عصراً إلى ٩ مساءً. الجمعة مغلق.",
+    "Saturday – Thursday · 8:00 AM – 10:00 PM · Friday closed":"السبت إلى الخميس من ٨ صباحاً إلى ١٠ مساءً. الجمعة مغلق.",
     "Your name":"الاسم","Mobile number":"رقم الهاتف","How would you like to bring the car?":"كيف ستصل السيارة إلى الورشة؟",
     "I will drive in":"سأحضر بنفسي","Collection & delivery":"استلام وتوصيل","Recovery needed":"أحتاج إلى سطحة",
     "Collection address":"عنوان الاستلام","Area, building, landmark":"المنطقة، المبنى، أقرب معلم",
@@ -114,5 +117,5 @@ LABELS.update({
 })
 for hour in [8,9,10,11]:
     LABELS[f"{hour}:00 AM"]=f"{hour} صباحاً"
-for hour in [4,5,6,7,8,12]:
-    LABELS[f"{hour}:00 PM"]=f"{hour} مساءً" if hour != 12 else "12 ظهراً"
+for hour, part in {12:"ظهراً",1:"ظهراً",2:"ظهراً",3:"عصراً",4:"عصراً",5:"مساءً",6:"مساءً",7:"مساءً",8:"مساءً",9:"مساءً"}.items():
+    LABELS[f"{hour}:00 PM"]=f"{hour} {part}"

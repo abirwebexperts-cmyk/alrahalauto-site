@@ -5,6 +5,8 @@
   const ask = guide.querySelector('[data-ask]');
   const links = guide.querySelectorAll('[data-issue]');
   const url = new URL(ask.href);
+  // Booking buttons across the page name the make once it is chosen here.
+  const makeLinks = [...document.querySelectorAll('a[data-wa-make]')].map(a => [a, a.href]);
   const update = () => {
     const make = select.value ? select.selectedOptions[0].textContent : '';
     const start = 'السلام عليكم، استفسار للفرع الأول بالشارقة. ' + (make ? 'سيارتي ' + make + '. ' : '');
@@ -15,6 +17,10 @@
     }
     links.forEach(link => setMessage(link, link.dataset.issue + '. '));
     setMessage(ask, '');
+    makeLinks.forEach(([link, plain]) => {
+      if (make) url.searchParams.set('text', link.dataset.waMake.replace('{make}', make));
+      link.href = make ? url.href : plain;
+    });
     guide.querySelector('[role="status"]').textContent = 'تم تحديث الرسائل حسب اختيارك ' + make;
   };
   update();
@@ -24,9 +30,7 @@
 
   // Localise generated interface text only. Leave submitted values and typed text intact.
   const labels = {
-    'Open now · Until 1:00 PM':'مفتوح حتى الساعة ١ ظهراً',
-    'Open now · Until 9:00 PM':'مفتوح حتى الساعة ٩ مساءً',
-    'On break · Reopens 4:00 PM':'استراحة حتى الساعة ٤ عصراً',
+    'Open now · Until 10:00 PM':'مفتوح حتى الساعة ١٠ مساءً',
     'Closed · Opens today 8:00 AM':'مغلق حتى الساعة ٨ صباحاً',
     'Closed · Opens tomorrow 8:00 AM':'مغلق حتى الغد الساعة ٨ صباحاً',
     'Closed · Opens Saturday 8:00 AM':'مغلق حتى السبت الساعة ٨ صباحاً',

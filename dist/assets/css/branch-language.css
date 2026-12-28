@@ -30,7 +30,7 @@ html[lang="ar"] :is(input[type="tel"],input[type="date"],a[href^="mailto:"],.ft_
 html[lang="ar"] .field select {max-inline-size:100%;text-overflow:ellipsis}
 html[lang="ar"] :is(.btn--wa,.hero__actions a) {white-space:normal}
 html[lang="ar"] .br-location .card__media {aspect-ratio:16/9;border-radius:var(--radius-lg)}
-html[lang="ar"] .guide__vehicle a svg, html[lang="ar"] [data-bk-next] svg {transform:scaleX(-1)}
+html[lang="ar"] .guide__vehicle a svg, html[lang="ar"] .br-book-time svg, html[lang="ar"] [data-bk-next] svg {transform:scaleX(-1)}
 @media (min-width:1000px) {
   html[lang="ar"] .hero__media::after,html[lang="ar"] .br-photos::before {transform:scaleX(-1)}
   html[lang="ar"] .hero__inner::before {transform:scaleX(-1)}

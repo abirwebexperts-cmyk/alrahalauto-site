@@ -23,7 +23,7 @@ CFG = dict(
   branch1_phone="058 567 8189", branch1_phone_intl="971585678189",   # extra Branch 1 call number (calls only), /branch-1/ only
   branch1_maps="https://maps.app.goo.gl/2X51AWYxVmTZyNy7A",            # Branch 1 Google Maps pin
   branch1_lat="25.3285125", branch1_lng="55.4234219",
-  branch1_hours_lines=[("Saturday – Thursday","8:00 AM – 10:00 PM"),("Friday","Closed")],   # /branch-1/ only, no midday break
+  branch1_hours_lines=[("Saturday – Thursday","8:00 AM – 10:00 PM"),("Friday","Closed")],   # both Branch 1 pages, no midday break
   city="Sharjah", country="United Arab Emirates",
   address="Jabel Tarek Street, opposite Sharjah Cricket Stadium",
   reviews="https://www.google.com/maps/place/Al+Rahal+Auto+Maintenance/@25.3288278,55.4237455,17z/data=!4m8!3m7!1s0x3e5f59486cd4378f:0x4eafc3d098e45e00!8m2!3d25.3288278!4d55.4237455!9m1!1b1!16s%2Fg%2F11h16r78r",
@@ -45,7 +45,7 @@ WA = f"https://wa.me/{CFG['phone_intl']}"
 # Per-page WhatsApp target + footer location; /branch-1/ switches these while it is built
 PAGE_CTX_DEFAULT = dict(wa_id=CFG['phone_intl'], wa_label=CFG['phone'], visit_title="Visit the workshop", visit_name="", directions="", call_intl=CFG['phone_intl'],
     direct=False, hours_lines=CFG['hours_lines'], slots_open=[("8:00 AM","1:00 PM"),("4:00 PM","9:00 PM")],
-    ready_note="Three quick steps, straight to our WhatsApp.")
+    ready_note="Three quick steps, straight to our WhatsApp.", b1_msg="", b1_msg_make="")
 PAGE_CTX = dict(PAGE_CTX_DEFAULT)
 OUT = os.path.join(os.path.dirname(__file__), "..", "dist")
 TODAY = datetime.date.today().isoformat()
@@ -58,12 +58,12 @@ def wa(msg):
     from urllib.parse import quote
     return f"https://wa.me/{PAGE_CTX['wa_id']}?text={quote(msg)}"
 
-# Booking buttons open the 3-step form (data-bk-open). While PAGE_CTX['direct'] is on (/branch-1/ only) the same
-# buttons are plain WhatsApp links instead. service-guide.js fills {make} in data-wa-make once a make is chosen.
+# Booking buttons open the 3-step form (data-bk-open). While PAGE_CTX['direct'] is on (/branch-1/ and /branch-1/ar/)
+# the same buttons are plain WhatsApp links instead. service-guide.js / branch-ar.js fill {make} in data-wa-make once a make is chosen.
 B1_MSG = "Hello Al Rahal Branch 1, I would like to book a service. My car is: "
 B1_MSG_MAKE = "Hello Al Rahal Branch 1, I would like to book a service for my {make}. Model and year: "
-def bk(): return f'data-wa-make="{e(B1_MSG_MAKE)}"' if PAGE_CTX['direct'] else "data-bk-open"
-def bk_wa(msg): return wa(B1_MSG if PAGE_CTX['direct'] else msg)
+def bk(): return f'data-wa-make="{e(PAGE_CTX["b1_msg_make"])}"' if PAGE_CTX['direct'] else "data-bk-open"
+def bk_wa(msg): return wa(PAGE_CTX['b1_msg'] if PAGE_CTX['direct'] else msg)
 
 def slot_times():
     """Hourly booking slots inside the opening hours of the current page."""
@@ -1245,17 +1245,17 @@ def build_arabic_branch(branch_schema, photos):
     PAGE_CTX["directions"] = BRANCH_URL + "#location"
     call = f'tel:+{CFG["phone_intl"]}'
     phone = f'<bdi dir="ltr">{CFG["phone"]}</bdi>'
-    msg = "السلام عليكم، أرغب في حجز موعد في الفرع الأول بالشارقة."
+    PAGE_CTX.update(b1_msg=ar.MSG, b1_msg_make=ar.MSG_MAKE)
     question = "السلام عليكم، عندي استفسار للفرع الأول بالشارقة. نوع السيارة وسنة الصنع "
     def booking():
-        return f'<a class="btn btn--wa btn--lg" data-bk-open href="{wa(msg)}" target="_blank" rel="noopener">{I("wa")} احجز موعداً</a>'
+        return f'<a class="btn btn--wa btn--lg" {bk()} href="{wa(ar.MSG)}" target="_blank" rel="noopener">{I("wa")} احجز موعداً</a>'
     choices = "".join(f'<option value="{e(brand)}">{e(ar.MAKES[brand])}</option>'
                       for _,_,_,_,makes,_,_ in BRANCH_MAKES for brand in makes)
     issues = "".join(f'<a href="{wa("السلام عليكم، استفسار للفرع الأول. " + description + ". نوع السيارة وسنة الصنع ")}" data-issue="{description}" target="_blank" rel="noopener"><span>{title}</span>{I("wa")}</a>' for title,description in ar.ISSUES)
     cards = ""
     for slug,title,note in ar.CARDS:
         _,_,_,photo,makes,_,_ = next(row for row in BRANCH_MAKES if row[0]==slug)
-        pills = "".join(f'<a data-bk-open data-bk-vehicle="{e(brand)}" href="{wa(msg)}" target="_blank" rel="noopener">{e(ar.MAKES[brand])}</a>' for brand in makes)
+        pills = "".join(f'<a href="{wa(ar.MSG_MAKE.replace("{make}", ar.MAKES[brand]))}" target="_blank" rel="noopener">{e(ar.MAKES[brand])}</a>' for brand in makes)
         cards += f'<article class="card br-make"><div class="card__media">{img("assets/img/branch/"+photo,title)}</div><div class="card__body"><h3>{title}</h3><p>{note}</p><div class="tags">{pills}</div></div></article>'
     faq, schema = faq_block(ar.FAQ, "أسئلة قبل زيارة الفرع الأول")
     body = f'''<span hidden data-page-branch="Branch 1"></span>
@@ -1290,7 +1290,7 @@ def build_arabic_branch(branch_schema, photos):
  </div>
 </section>
 <section class="section" id="makes"><div class="wrap">
- <div class="section-head"><p class="kicker">السيارات التي نخدمها</p><h2>اختر ماركة سيارتك لبدء الحجز</h2>
+ <div class="section-head"><p class="kicker">السيارات التي نخدمها</p><h2>اختر ماركة سيارتك للحجز عبر واتساب</h2>
  <p class="lede">من صيانة الزيت والفلاتر إلى فحص المحرك والقير والفرامل والكهرباء، نحدد الفحوصات حسب السيارة ووصفك للمشكلة.</p></div>
  <div class="grid grid--3">{cards}
  <article class="card br-make br-make--ask"><div class="card__media">{img("assets/img/gallery/bay-bmw-v1.webp","سيارة بي إم دبليو داخل الفرع الأول")}</div>
@@ -1300,21 +1300,21 @@ def build_arabic_branch(branch_schema, photos):
  <div><p class="kicker">كيف تصل إلينا؟</p><h2>ابحث عن اللوحة الصفراء للفرع الأول</h2>
  <p class="lede">شارع جبل طارق، مقابل استاد الشارقة للكريكيت. مدخل الفرع الأول يختلف عن مدخل ورشة رنج روفر ولاند روفر.</p>
  <div class="contact-info mt-6">
- <div>{I("clock")}<div><strong>السبت إلى الخميس</strong><span>من ٨ صباحاً إلى ١ ظهراً ومن ٤ عصراً إلى ٩ مساءً</span><span>الجمعة مغلق</span></div></div>
+ <div>{I("clock")}<div><strong>السبت إلى الخميس</strong><span>من ٨ صباحاً إلى ١٠ مساءً. الجمعة مغلق.</span></div></div>
  <div>{I("phone")}<div><strong>اتصل بالفرع</strong><a href="{call}">{phone}</a></div></div>
  </div>
- <div class="cta-inline"><a class="btn btn--dark" href="{BRANCH_URL}#location">{I("pin")} خريطة الفرع وأرقام الاتصال</a>{booking()}</div></div>
+ <div class="cta-inline"><a class="btn btn--dark" href="{BRANCH_URL}#location">{I("pin")} خريطة الفرع وأرقام الاتصال</a>{booking()}<a class="card__link br-book-time" data-bk-open href="#location">اختر وقت الزيارة {I("arrow")}</a></div></div>
  <div class="card__media">{img("assets/img/branch/branch-1-front-960-v1.webp","واجهة الفرع الأول للرحال باللون الأصفر في الشارقة")}</div>
 </div></section>
 <section class="section"><div class="wrap">{faq}</div></section>
-<nav class="br-sticky" aria-label="تواصل مع الفرع الأول"><a class="br-sticky__call" href="{call}">{I("phone")} اتصل بنا</a><a class="br-sticky__wa" href="{wa(question)}" target="_blank" rel="noopener">{I("wa")} واتساب</a></nav>'''
+<nav class="br-sticky" aria-label="تواصل مع الفرع الأول"><a class="br-sticky__call" href="{call}">{I("phone")} اتصل بنا</a><a class="br-sticky__wa" {bk()} href="{wa(ar.MSG)}" target="_blank" rel="noopener">{I("wa")} واتساب</a></nav>'''
     desc = "صيانة مرسيدس وبي إم دبليو وأودي وبورشه والسيارات الأمريكية في الشارقة مقابل استاد الكريكيت. تواصل بالعربية لفحص المحرك والقير والتكييف."
     entity = {k:v for k,v in branch_schema.items() if k not in ("hasMap","hasOfferCatalog","contactPoint")}
     entity.update(description=desc, contactPoint=branch_schema["contactPoint"][:1])
     schema["inLanguage"]="ar-AE"
     page(BRANCH_AR.lstrip("/"), "ورشة سيارات ألمانية وأوروبية وأمريكية في الشارقة | الرحال", desc,
          body, BRANCH_URL, schema=[entity, schema], image=BRANCH_HERO_FRONT.lstrip("/"),
-         lang="ar", head_extra=branch_languages()+guide_assets(False)+hero_assets()+f'<script defer src="/assets/js/branch-ar.js?v={ASSET_VER}"></script>',
+         lang="ar", html_attrs=' data-closes="22"', head_extra=branch_languages()+guide_assets(False)+hero_assets()+f'<script defer src="/assets/js/branch-ar.js?v={ASSET_VER}"></script>',
          breadcrumbs=[("الرئيسية","/"),("الفرع الأول",BRANCH_AR)])
 
 
@@ -1326,8 +1326,8 @@ def build_branch():
         PAGE_CTX.clear(); PAGE_CTX.update(PAGE_CTX_DEFAULT)
 
 def _build_branch_page():
-    # English page only: every WhatsApp button is a direct chat link and the hours have no midday break.
-    PAGE_CTX.update(direct=True, hours_lines=CFG['branch1_hours_lines'], slots_open=[("8:00 AM","10:00 PM")],
+    # Both Branch 1 pages: every WhatsApp button is a direct chat link and the hours have no midday break.
+    PAGE_CTX.update(direct=True, b1_msg=B1_MSG, b1_msg_make=B1_MSG_MAKE, hours_lines=CFG['branch1_hours_lines'], slots_open=[("8:00 AM","10:00 PM")],
                     ready_note="Tell us your car and we reply on WhatsApp.")
     question = "Hello Al Rahal Branch 1, I have a question. My car is: "
     make_question = "Hello Al Rahal Branch 1, I have a question about my {make}. Model and year: "
@@ -1453,9 +1453,7 @@ def _build_branch_page():
          body, BRANCH_URL, schema=[branch_schema, faq_schema], image=BRANCH_HERO_FRONT.lstrip("/"),
          html_attrs=b1_html_attrs() + ' data-closes="22"', head_extra=b1_head_extra() + guide_assets() + hero_assets() + branch_languages(),
          breadcrumbs=[("Home","/"),("Branch 1",BRANCH_URL)])
-    # The Arabic page keeps its booking form and its published hours.
-    PAGE_CTX.update({k: PAGE_CTX_DEFAULT[k] for k in ("direct","hours_lines","slots_open","ready_note")})
-    build_arabic_branch({**branch_schema, "openingHoursSpecification": lb["openingHoursSpecification"]}, ar.localize(photos))
+    build_arabic_branch(branch_schema, ar.localize(photos))
 
 
 # ------------------------------------------------------------------ RUN
