@@ -23,6 +23,7 @@ CFG = dict(
   branch1_phone="058 567 8189", branch1_phone_intl="971585678189",   # extra Branch 1 call number (calls only), /branch-1/ only
   branch1_maps="https://maps.app.goo.gl/2X51AWYxVmTZyNy7A",            # Branch 1 Google Maps pin
   branch1_lat="25.3285125", branch1_lng="55.4234219",
+  branch1_hours_lines=[("Saturday – Thursday","8:00 AM – 10:00 PM"),("Friday","Closed")],   # /branch-1/ only, no midday break
   city="Sharjah", country="United Arab Emirates",
   address="Jabel Tarek Street, opposite Sharjah Cricket Stadium",
   reviews="https://www.google.com/maps/place/Al+Rahal+Auto+Maintenance/@25.3288278,55.4237455,17z/data=!4m8!3m7!1s0x3e5f59486cd4378f:0x4eafc3d098e45e00!8m2!3d25.3288278!4d55.4237455!9m1!1b1!16s%2Fg%2F11h16r78r",
@@ -42,7 +43,9 @@ CFG = dict(
 )
 WA = f"https://wa.me/{CFG['phone_intl']}"
 # Per-page WhatsApp target + footer location; /branch-1/ switches these while it is built
-PAGE_CTX_DEFAULT = dict(wa_id=CFG['phone_intl'], wa_label=CFG['phone'], visit_title="Visit the workshop", visit_name="", directions="", call_intl=CFG['phone_intl'])
+PAGE_CTX_DEFAULT = dict(wa_id=CFG['phone_intl'], wa_label=CFG['phone'], visit_title="Visit the workshop", visit_name="", directions="", call_intl=CFG['phone_intl'],
+    direct=False, hours_lines=CFG['hours_lines'], slots_open=[("8:00 AM","1:00 PM"),("4:00 PM","9:00 PM")],
+    ready_note="Three quick steps, straight to our WhatsApp.")
 PAGE_CTX = dict(PAGE_CTX_DEFAULT)
 OUT = os.path.join(os.path.dirname(__file__), "..", "dist")
 TODAY = datetime.date.today().isoformat()
@@ -54,6 +57,18 @@ def e(s): return html.escape(str(s), quote=True)
 def wa(msg): 
     from urllib.parse import quote
     return f"https://wa.me/{PAGE_CTX['wa_id']}?text={quote(msg)}"
+
+# Booking buttons open the 3-step form (data-bk-open). While PAGE_CTX['direct'] is on (/branch-1/ only) the same
+# buttons are plain WhatsApp links instead. service-guide.js fills {make} in data-wa-make once a make is chosen.
+B1_MSG = "Hello Al Rahal Branch 1, I would like to book a service. My car is: "
+B1_MSG_MAKE = "Hello Al Rahal Branch 1, I would like to book a service for my {make}. Model and year: "
+def bk(): return f'data-wa-make="{e(B1_MSG_MAKE)}"' if PAGE_CTX['direct'] else "data-bk-open"
+def bk_wa(msg): return wa(B1_MSG if PAGE_CTX['direct'] else msg)
+
+def slot_times():
+    """Hourly booking slots inside the opening hours of the current page."""
+    hour = lambda t: datetime.datetime.strptime(t, "%I:%M %p").hour
+    return [f"{(h-1)%12+1}:00 {'AM' if h<12 else 'PM'}" for a,b in PAGE_CTX['slots_open'] for h in range(hour(a), hour(b))]
 
 # ------------------------------------------------------------------ ICONS (inline SVG, stroke-based, 24px grid)
 def I(name, cls=""):
@@ -129,21 +144,21 @@ def header(current):
   <div class="hours" aria-label="Opening hours">
     <span class="hours__status" data-hours-status aria-live="polite"><i></i><b>Checking hours…</b></span>
     <span class="hours__days">{I("clock")} Sat – Thu</span>
-    <span class="hours__slot">8:00 AM – 1:00 PM</span><span class="hours__amp">&amp;</span><span class="hours__slot">4:00 PM – 9:00 PM</span>
+    {'<span class="hours__amp">&amp;</span>'.join(f'<span class="hours__slot">{a} – {b}</span>' for a,b in PAGE_CTX['slots_open'])}
     <span class="hours__closed">Friday closed</span>
   </div>
-  <a data-bk-open href="{wa("Hello Al Rahal, I would like to book a service.")}" target="_blank" rel="noopener">{I("wa")} <span>WhatsApp</span> {PAGE_CTX['wa_label']}</a>
+  <a {bk()} href="{bk_wa("Hello Al Rahal, I would like to book a service.")}" target="_blank" rel="noopener">{I("wa")} <span>WhatsApp</span> {PAGE_CTX['wa_label']}</a>
 </div></div>
 <header class="header"><div class="wrap">
   {LOGO}
   <nav class="nav" aria-label="Main">{links}</nav>
-  <a data-bk-open class="btn btn--wa header__cta" href="{wa("Hello Al Rahal, I would like to book a service.")}" target="_blank" rel="noopener">{I("wa")} <span>Book on</span> WhatsApp</a>
+  <a {bk()} class="btn btn--wa header__cta" href="{bk_wa("Hello Al Rahal, I would like to book a service.")}" target="_blank" rel="noopener">{I("wa")} <span>Book on</span> WhatsApp</a>
   <button class="burger" data-open-drawer aria-label="Open menu">{I("menu")}</button>
 </div></header>
 <div class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer__head">{LOGO}<button class="burger" data-close-drawer aria-label="Close menu">{I("close")}</button></div>
   <nav aria-label="Mobile">{"".join(nav_link(t, h, current, drawer=True) for t,h in NAV)}</nav>
-  <div class="drawer__foot"><a data-bk-open class="btn btn--wa btn--lg" href="{wa("Hello Al Rahal, I would like to book a service.")}" target="_blank" rel="noopener">{I("wa")} WhatsApp {PAGE_CTX['wa_label']}</a><a class="btn btn--ghost" href="tel:+{PAGE_CTX['call_intl']}">{I("phone")} Call now</a></div>
+  <div class="drawer__foot"><a {bk()} class="btn btn--wa btn--lg" href="{bk_wa("Hello Al Rahal, I would like to book a service.")}" target="_blank" rel="noopener">{I("wa")} WhatsApp {PAGE_CTX['wa_label']}</a><a class="btn btn--ghost" href="tel:+{PAGE_CTX['call_intl']}">{I("phone")} Call now</a></div>
 </div>'''
 
 
@@ -165,7 +180,7 @@ def booking_dialog():
                   ("Body & appearance",["Body Repair & Paint","Detailing & Ceramic Coating"]),
                   ("Not sure",["I'm not sure — please advise"])]
     svc_opts = "".join(f'<optgroup label="{e(g)}">'+"".join(f'<option>{e(x)}</option>' for x in xs)+'</optgroup>' for g,xs in svc_groups)
-    slots = "".join(f'<label class="bk-chip bk-chip--slot"><input type="radio" name="Time" value="{t}"><span>{t}</span></label>' for t in ["8:00 AM","9:00 AM","10:00 AM","11:00 AM","12:00 PM","4:00 PM","5:00 PM","6:00 PM","7:00 PM","8:00 PM"])
+    slots = "".join(f'<label class="bk-chip bk-chip--slot"><input type="radio" name="Time" value="{t}"><span>{t}</span></label>' for t in slot_times())
     return f'''
 <dialog class="bk" id="bookDialog" aria-labelledby="bkTitle">
  <form class="bk__form" data-booking novalidate>
@@ -190,7 +205,7 @@ def booking_dialog():
     <label class="field" data-label="a date">Preferred date<input name="Date" type="date" required></label>
     <div class="field"><span>Preferred time</span><div class="bk__slots">{slots}</div><p class="form__hint" data-hint="time">Please choose a time slot.</p></div>
    </div>
-   <p class="bk__hours">{I("clock")} Saturday – Thursday · 8:00 AM – 1:00 PM &amp; 4:00 PM – 9:00 PM · Friday closed</p>
+   <p class="bk__hours">{I("clock")} Saturday – Thursday · {" &amp; ".join(f"{a} – {b}" for a,b in PAGE_CTX['slots_open'])} · Friday closed</p>
   </section>
 
   <section class="bk__step" data-step="3">
@@ -220,11 +235,16 @@ def booking_dialog():
  </form>
 </dialog>'''
 
+def wa_float():
+    label = f'{I("wa")}<span>Book on WhatsApp</span>'
+    if PAGE_CTX['direct']: return f'<a class="wa-float" {bk()} href="{bk_wa("")}" target="_blank" rel="noopener">{label}</a>'
+    return f'<button class="wa-float" type="button" data-bk-open aria-haspopup="dialog" aria-controls="bookDialog">{label}</button>'
+
 def footer():
     svc = "".join(f'<li><a href="/services/{x["slug"]}/">{e(x["name"])}</a></li>' for x in SERVICES[:10])
     mdl = "".join(f'<li><a href="/models/{m["slug"]}/">{e(m["name"])}</a></li>' for m in MODELS)
     brd = "".join(f'<li><a href="/brands/{b["slug"]}/">{e(b["name"])}</a></li>' for b in BRANDS)
-    hrs = "".join(f'<div class="ft-hours__row"><span>{e(d.replace("Saturday – Thursday","Sat – Thu"))}</span><span>{e(t)}</span></div>' for d,t in CFG['hours_lines'])
+    hrs = "".join(f'<div class="ft-hours__row"><span>{e(d.replace("Saturday – Thursday","Sat – Thu"))}</span><span>{e(t)}</span></div>' for d,t in PAGE_CTX['hours_lines'])
     maps = "https://www.google.com/maps/search/?api=1&query=" + "Al+Rahal+Auto+Maintenance+Workshop+Jabel+Tarek+Street+Sharjah"
     return f'''
 <footer class="ft">
@@ -236,7 +256,7 @@ def footer():
     <p class="ft__tag">Independent Range Rover &amp; Land Rover specialists in {e(CFG['city'])}. More than 25 years of experience, dealer-level diagnostics and genuine parts, without dealer pricing.</p>
     <span class="hours__status" data-hours-status><i></i><b>Checking hours…</b></span>
     <div class="ft__contact">
-     <a data-bk-open href="{wa("Hello Al Rahal, I would like to book a service.")}" target="_blank" rel="noopener" class="ft__contact-row">{I("wa")}<span><small>WhatsApp</small>{e(PAGE_CTX['wa_label'])}</span></a>
+     <a {bk()} href="{bk_wa("Hello Al Rahal, I would like to book a service.")}" target="_blank" rel="noopener" class="ft__contact-row">{I("wa")}<span><small>WhatsApp</small>{e(PAGE_CTX['wa_label'])}</span></a>
      <a href="mailto:{CFG['email']}" class="ft__contact-row">{I("mail")}<span><small>Email</small>{CFG['email']}</span></a>
     </div>
    </div>
@@ -252,8 +272,8 @@ def footer():
    </div>
   </div>
   <div class="ft__cta">
-   <div><strong>Ready to book?</strong><span>Three quick steps, straight to our WhatsApp.</span></div>
-   <a data-bk-open class="btn btn--wa" href="{wa("Hello Al Rahal, I would like to book a service.")}" target="_blank" rel="noopener">{I("wa")} Book on WhatsApp</a>
+   <div><strong>Ready to book?</strong><span>{PAGE_CTX['ready_note']}</span></div>
+   <a {bk()} class="btn btn--wa" href="{bk_wa("Hello Al Rahal, I would like to book a service.")}" target="_blank" rel="noopener">{I("wa")} Book on WhatsApp</a>
   </div>
   <div class="ft__bottom">
    <p>© {TODAY[:4]} {e(CFG['name'])} Workshop. All rights reserved.</p>
@@ -264,7 +284,7 @@ def footer():
  </div>
  <a class="ft__top-link" href="#top" aria-label="Back to top">{I("arrow")}</a>
 </footer>
-<button class="wa-float" type="button" data-bk-open aria-haspopup="dialog" aria-controls="bookDialog">{I("wa")}<span>Book on WhatsApp</span></button>
+{wa_float()}
 {booking_dialog()}
 <script src="/assets/js/main.js?v={ASSET_VER}" defer></script>'''
 
@@ -367,16 +387,17 @@ def page_hero(title, lede, bcs, bg):
     return f'''<section class="page-hero"><div class="page-hero__bg">{img(bg, "", loading="eager")}</div><div class="wrap">{crumbs(bcs)}<h1>{title}</h1><p class="lede">{lede}</p>
     <div class="cta-inline"><a data-bk-open class="btn btn--wa btn--lg" href="{wa(f"Hello Al Rahal, I would like to enquire about {re.sub('<[^>]+>','',title)}.")}" target="_blank" rel="noopener">{I("wa")} Book on WhatsApp</a><a class="btn btn--ghost" href="tel:+{CFG['phone_intl']}">{I("phone")} {CFG['phone']}</a></div></div></section>'''
 
-def ask_link(message, label="Ask on WhatsApp", classes="btn btn--wa"):
+def ask_link(message, label="Ask on WhatsApp", classes="btn btn--wa", make_message=""):
     """Direct questions use a normal WhatsApp link. Book buttons retain the dialog."""
-    return f'<a class="{classes}" href="{wa(message)}" target="_blank" rel="noopener">{I("wa")} {e(label)}</a>'
+    make = f' data-wa-make="{e(make_message)}"' if make_message else ""
+    return f'<a class="{classes}"{make} href="{wa(message)}" target="_blank" rel="noopener">{I("wa")} {e(label)}</a>'
 
-def book_band(h="Book your Range Rover service on WhatsApp", p="Send your model, year, and the issue. An expert will reply within minutes with a clear price and the next available slot.", *, question="Hello Al Rahal, I have a question about my car. The model and year are "):
+def book_band(h="Book your Range Rover service on WhatsApp", p="Send your model, year, and the issue. An expert will reply within minutes with a clear price and the next available slot.", *, question="Hello Al Rahal, I have a question about my car. The model and year are ", make_question="", extra=""):
     return f'''<section class="book" id="book"><div class="wrap">
   <p class="kicker">Ready when you are</p><h2>{h}</h2><p class="lede">{p}</p>
   <div class="cta-inline" style="justify-content:center;margin-block-start:0">
-  <a data-bk-open class="btn btn--wa btn--xl" href="{wa("Hello Al Rahal, I would like to book a service. My car is: ")}" target="_blank" rel="noopener">{I("wa")} Book Now · {PAGE_CTX['wa_label']}</a>
-  {ask_link(question, classes="btn btn--ghost btn--lg")}
+  <a {bk()} class="btn btn--wa btn--xl" href="{bk_wa("Hello Al Rahal, I would like to book a service. My car is: ")}" target="_blank" rel="noopener">{I("wa")} Book Now · {PAGE_CTX['wa_label']}</a>
+  {ask_link(question, classes="btn btn--ghost btn--lg", make_message=make_question)}{extra}
   </div>
   <div class="book__note"><span>{I("check")} Reply within minutes</span><span>{I("check")} Fixed price before work starts</span><span>{I("check")} Collection & delivery available</span></div>
 </div></section>'''
@@ -479,7 +500,7 @@ def service_guide(branch=False):
         if branch:
             topics = BRANCH_GUIDE.get(key, BRANCH_GUIDE[""])
             vehicle = f"my {key}" if key else "my car"
-            return [(topic, wa(f"Hello Al Rahal Branch 1, I need help with {vehicle}. {topic}. My model and year are "))
+            return [(topic, wa(f"Hello Al Rahal Branch 1, I need help with {vehicle}. {topic}. " + ("My model and year are " if key else "My car is: ")))
                     for topic in ("Dashboard warning", *topics, "AC blowing warm air")]
         return [(title, f"/services/{service}/" + (key + "/" if key else ""))
                 for service, title in MAIN_GUIDE[key]]
@@ -515,7 +536,7 @@ def service_guide(branch=False):
   <p>{instruction}</p>
   <div class="guide__links">{links}</div>
   <div class="guide__help"><a href="tel:+{CFG['phone_intl']}">{I('phone')} Call {CFG['phone']}</a>
-   <a href="{wa(f'Hello Al Rahal {workshop}, I would like advice about my car.')}" target="_blank" rel="noopener" data-ask>{I('wa')} Ask about another issue</a></div>
+   <a href="{wa('Hello Al Rahal Branch 1, I need help with my car. My car is: ' if branch else f'Hello Al Rahal {workshop}, I would like advice about my car.')}" target="_blank" rel="noopener" data-ask>{I('wa')} Ask about another issue</a></div>
   <span class="vh" role="status"></span>
  </div>
 </section>"""
@@ -525,7 +546,8 @@ def workshop_example(branch=False):
         image, alt = "/assets/img/gallery/bay-bmw-v1.webp", "BMW with its bonnet open in a Branch 1 service bay"
         title = "A jolt when the gearbox shifts"
         note = "Tell us whether it happens at the first shift in the morning, in slow traffic or when the car is warm. Share the make, model and year. We check the fault and explain the findings before you approve any work."
-        action = ask_link("Hello Al Rahal Branch 1, my car jolts when shifting. The make, model and year are ", "Ask about gear changes")
+        action = ask_link("Hello Al Rahal Branch 1, my car jolts when shifting. My car is: ", "Ask about gear changes",
+                          make_message="Hello Al Rahal Branch 1, my {make} jolts when shifting. Model and year: ")
         more = f'<a class="card__link" href="#location">Branch 1 directions {I("arrow")}</a>'
     else:
         image, alt = "/assets/img/gallery/gallery-03-web-v1.webp", "Range Rover front air suspension work"
@@ -1187,7 +1209,7 @@ BRANCH_COMPARE = [
  ("Recalls & warranty claims","Yes","Done by the dealer; we tell you if one applies"),
 ]
 BRANCH_FAQS = [
- ("Where is Al Rahal Branch 1?", "Branch 1 is at the same address as Al Rahal Auto Maintenance: Jabel Tarek Street, directly opposite Sharjah Cricket Stadium, Sharjah. Open Saturday to Thursday, 8:00 AM to 1:00 PM and 4:00 PM to 9:00 PM. Closed Friday."),
+ ("Where is Al Rahal Branch 1?", "Branch 1 is at the same address as Al Rahal Auto Maintenance: Jabel Tarek Street, directly opposite Sharjah Cricket Stadium, Sharjah. Open Saturday to Thursday, 8:00 AM to 10:00 PM. Closed Friday."),
  ("Which cars does Branch 1 service?", "German, European, American and luxury cars: Mercedes-Benz and AMG, BMW and MINI, Audi, Porsche, Volkswagen, Chevrolet, GMC, Cadillac, Ford, Jeep, Dodge, Ram, Lincoln, Bentley, Rolls-Royce, Aston Martin, Maserati, Jaguar and Volvo."),
  ("Is there a Mercedes-Benz and BMW specialist in Sharjah?", "Yes. Branch 1 services and repairs Mercedes-Benz, AMG, BMW and MINI with manufacturer-level diagnostics, including Airmatic air suspension, 7G and 9G-Tronic gearboxes, oil leaks, cooling and electrical faults."),
  ("Do you service Porsche Cayenne, Macan and Panamera?", "Yes. We handle Porsche servicing, PDK gearbox servicing, coolant pipe repairs on V8 Cayennes, air suspension and diagnostics."),
@@ -1195,7 +1217,7 @@ BRANCH_FAQS = [
  ("Can you service my car while it is under the manufacturer warranty?", "Yes. Routine servicing at a qualified independent workshop that follows the manufacturer schedule and uses genuine parts keeps the warranty valid. Recalls and warranty repairs are still done by the main dealer."),
  ("Is Branch 1 cheaper than the main dealer?", "Our labour rates are lower than main-dealer rates, and you receive a fixed price on WhatsApp before any work starts, so there are no surprises on the invoice."),
  ("Are Range Rover and Land Rover serviced at Branch 1?", "Range Rover and Land Rover stay with our main Al Rahal workshop at the same address. Branch 1 is dedicated to German, European, American and luxury cars."),
- ("How do I book at Branch 1?", f"Tap any Book on WhatsApp button, choose your make and the service, and send. An expert replies with a fixed price and the next available slot. You can also call {CFG['phone']} or {CFG['branch1_phone']}."),
+ ("How do I book at Branch 1?", f"Tap any WhatsApp button, or your make or model, add the details to the message and send. To pick a slot instead, use Book a time. An expert replies with a fixed price and the next available slot. You can also call {CFG['phone']} or {CFG['branch1_phone']}."),
  ("Do you offer collection and delivery?", "Yes, across Sharjah, Dubai and Ajman. Ask on WhatsApp when you book."),
 ]
 
@@ -1304,24 +1326,26 @@ def build_branch():
         PAGE_CTX.clear(); PAGE_CTX.update(PAGE_CTX_DEFAULT)
 
 def _build_branch_page():
-    msg = "Hello Al Rahal Branch 1, I would like to book a service."
-    question = "Hello Al Rahal Branch 1, I have a question about my car. The make, model and year are "
+    # English page only: every WhatsApp button is a direct chat link and the hours have no midday break.
+    PAGE_CTX.update(direct=True, hours_lines=CFG['branch1_hours_lines'], slots_open=[("8:00 AM","10:00 PM")],
+                    ready_note="Tell us your car and we reply on WhatsApp.")
+    question = "Hello Al Rahal Branch 1, I have a question. My car is: "
+    make_question = "Hello Al Rahal Branch 1, I have a question about my {make}. Model and year: "
+    book_time = f'<a class="card__link br-book-time" data-bk-open href="#book">Book a time {I("arrow")}</a>'
     marq = hero_marquee(["Mercedes-Benz","BMW","Audi","Porsche","Volkswagen","Chevrolet Tahoe","GMC Yukon","Cadillac Escalade","Ford","Jeep","Bentley","Rolls-Royce","Maserati","MINI"], "brands")
-    def pill(make, label=None, note=False):
-        label = label or make
-        n = f' data-bk-note="Model: {e(label)}"' if note else ""
-        return f'<a data-bk-open data-bk-vehicle="{e(make)}"{n} href="{wa(f"Hello Al Rahal Branch 1, I have a {label} and would like to book a service.")}" target="_blank" rel="noopener">{e(label)}</a>'
+    def pill(car, tail):
+        return f'<a href="{wa(f"Hello Al Rahal Branch 1, I would like to book a service for my {car}. {tail}: ")}" target="_blank" rel="noopener">{e(car)}</a>'
     cards = ""
     for k,title,ic,imgf,brands,popular,work in BRANCH_MAKES:
         cards += f'''<article class="card br-make" id="{k}"><div class="card__media"><span class="card__icon">{I(ic)}</span>{img(f"assets/img/branch/{imgf}", f"{title} service and repair at Al Rahal Branch 1, Sharjah")}</div>
-    <div class="card__body"><h3>{e(title)}</h3><p class="br-make__models">{e(popular)}</p><p>{e(work)}</p><div class="tags">{"".join(pill(b) for b in brands)}</div></div></article>'''
+    <div class="card__body"><h3>{e(title)}</h3><p class="br-make__models">{e(popular)}</p><p>{e(work)}</p><div class="tags">{"".join(pill(b, "Model and year") for b in brands)}</div></div></article>'''
     cards += f'''<article class="card br-make br-make--ask"><div class="card__media"><span class="br-ask__icon">{I("wa")}</span></div>
     <div class="card__body"><h3>Don't see your car?</h3><p>Send the make, model and year on WhatsApp. If it isn't something we can do properly, we'll tell you straight away.</p><a class="card__link" href="{wa("Hello Al Rahal Branch 1, can you work on my car? It is a ")}" target="_blank" rel="noopener">Ask Branch 1 {I("arrow")}</a></div></article>'''
-    models = "".join(pill(mk, label, note=True) for mk,label in BRANCH_MODELS)
+    models = "".join(pill(label, "Year") for _,label in BRANCH_MODELS)
     faults = "".join(f'<div class="br-fault"><h3>{e(mk)}</h3><p>{e(t)}</p></div>' for mk,t in BRANCH_FAULTS)
     svcs = "".join(f'<div class="feature">{I(ic)}<h3>{e(t)}</h3><p>{e(d)}</p></div>' for ic,t,d in BRANCH_SERVICES)
     rows = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td><td>{I("check")}<span>{e(c)}</span></td></tr>' for a,b,c in BRANCH_COMPARE)
-    hrs = "".join(f'<span class="hours-row"><span>{e(d)}</span><span>{e(t)}</span></span>' for d,t in CFG['hours_lines'])
+    hrs = "".join(f'<span class="hours-row"><span>{e(d)}</span><span>{e(t)}</span></span>' for d,t in PAGE_CTX['hours_lines'])
     maps = "https://www.google.com/maps/search/?api=1&query=Al+Rahal+Auto+Maintenance+Workshop+Jabel+Tarek+Street+Sharjah"
     faq_html, faq_schema = faq_block(BRANCH_FAQS, "Branch 1: questions owners ask")
     photos = f'''<div class="hero__media br-photos">
@@ -1343,7 +1367,7 @@ def _build_branch_page():
   <p class="hero__eyebrow"><span class="hero__rule"></span>Al Rahal Auto Maintenance – Branch 1<span class="hero__dot"></span>Now open in {e(CFG['city'])}</p>
   <h1 class="hero__title">German, European <br>&amp; American cars, <br><em>serviced properly.</em></h1>
   <p class="hero__lede">Our second workshop at the same address, for Mercedes&#8209;Benz, BMW, Audi, Porsche, Volkswagen, Tahoe, Yukon and Escalade. Proper diagnosis, genuine parts and a fixed price on WhatsApp first.</p>
-  <div class="hero__actions"><a data-bk-open class="btn btn--wa btn--lg" href="{wa(msg)}" target="_blank" rel="noopener">{I("wa")} Book at Branch 1</a><a class="btn btn--ghost btn--lg" href="tel:+{CFG['phone_intl']}">{I("phone")} {CFG['phone']}</a><a class="btn btn--ghost btn--lg" href="tel:+{CFG['branch1_phone_intl']}">{I("phone")} {CFG['branch1_phone']}</a></div>
+  <div class="hero__actions"><a {bk()} class="btn btn--wa btn--lg" href="{wa(B1_MSG)}" target="_blank" rel="noopener">{I("wa")} Book at Branch 1</a><a class="btn btn--ghost btn--lg" href="tel:+{CFG['phone_intl']}">{I("phone")} {CFG['phone']}</a><a class="btn btn--ghost btn--lg" href="tel:+{CFG['branch1_phone_intl']}">{I("phone")} {CFG['branch1_phone']}</a></div>
   <a class="hero__scroll" href="#makes" aria-label="Scroll to makes"><span>Scroll</span><i></i></a>
  </div>
  {marq}
@@ -1359,12 +1383,12 @@ def _build_branch_page():
 {service_guide(branch=True)}
 
 <section class="section" id="makes"><div class="wrap">
- <div class="section-head reveal"><p class="kicker">Makes we service at Branch 1</p><h2>From Mercedes-Benz and BMW to Tahoes and Escalades.</h2><p class="lede">Choose your make to start a booking with it already selected, or read what we typically fix on each.</p></div>
+ <div class="section-head reveal"><p class="kicker">Makes we service at Branch 1</p><h2>From Mercedes-Benz and BMW to Tahoes and Escalades.</h2><p class="lede">Tap your make to message us on WhatsApp with it already filled in, or read what we typically fix on each.</p></div>
  <div class="grid grid--3 reveal">{cards}</div>
 </div></section>
 
 <section class="section section--bone"><div class="wrap">
- <div class="section-head reveal"><p class="kicker">Popular models</p><h2>Popular models we service.</h2><p class="lede">Tap your model and the booking opens with it noted for the workshop.</p></div>
+ <div class="section-head reveal"><p class="kicker">Popular models</p><h2>Popular models we service.</h2><p class="lede">Tap your model and WhatsApp opens with it already in the message.</p></div>
  <div class="tags tags--lg reveal">{models}</div>
 </div></section>
 
@@ -1373,7 +1397,7 @@ def _build_branch_page():
  <div class="features reveal">{svcs}</div>
 </div></section>
 
-{book_band("Book your car in at Branch 1", "Send the make, model and year with the issue. An expert replies within minutes with a clear price and the next available slot.", question=question)}
+{book_band("Book your car in at Branch 1", "Send the make, model and year with the issue. An expert replies within minutes with a clear price and the next available slot.", question=question, make_question=make_question, extra=book_time)}
 
 <section class="section"><div class="wrap">
  <div class="section-head reveal"><p class="kicker">Known faults, by make</p><h2>The problems these cars are known for, fixed properly.</h2><p class="lede">Most premium cars have a few well-known weak points. We diagnose them before quoting, so you pay for the actual fault and not a guess.</p></div>
@@ -1383,7 +1407,7 @@ def _build_branch_page():
 <section class="section section--bone"><div class="wrap">
  <div class="section-head reveal"><p class="kicker">Branch 1 or the main dealer?</p><h2>How Branch 1 compares with a main dealer.</h2><p class="lede">The main dealer is the right place for recalls and warranty claims. For everything else, this is what changes when you bring your car to us.</p></div>
  <div class="br-compare reveal"><table><thead><tr><th scope="col"><span class="vh">Compared</span></th><th scope="col">Main dealer</th><th scope="col">Al Rahal Branch 1</th></tr></thead><tbody>{rows}</tbody></table></div>
- <div class="cta-inline reveal">{ask_link("Hello Al Rahal Branch 1, could I get a quote for my car?", "Ask for a quote", "btn btn--wa btn--lg")}</div>
+ <div class="cta-inline reveal">{ask_link("Hello Al Rahal Branch 1, could I get a quote? My car is: ", "Ask for a quote", "btn btn--wa btn--lg", "Hello Al Rahal Branch 1, could I get a quote for my {make}? Model and year: ")}</div>
 </div></section>
 
 <section class="section"><div class="wrap">
@@ -1399,27 +1423,27 @@ def _build_branch_page():
 
 
 <section class="section section--bone"><div class="wrap"><div class="section-head"><p class="kicker">Good to know</p></div>{faq_html.replace('class="mt-7"','')}</div></section>
-''' + book_band("Get a fixed price for your car today", "One message on WhatsApp is all it takes.", question=question) + f'''
+''' + book_band("Get a fixed price for your car today", "One message on WhatsApp is all it takes.", question=question, make_question=make_question) + f'''
 <section class="section br-location" id="location"><div class="wrap split">
  <div class="reveal"><p class="kicker">Branch 1 location</p><h2>Al Rahal Auto Maintenance – Branch 1</h2><p class="lede">Jabel Tarek Street, directly opposite Sharjah Cricket Stadium, Sharjah.</p>
   <div class="contact-info mt-6">
-   <div>{I("wa")}<div><strong>WhatsApp</strong><a data-bk-open href="{wa(msg)}" target="_blank" rel="noopener"><span>{CFG['phone']} · tap to book</span></a></div></div>
+   <div>{I("wa")}<div><strong>WhatsApp</strong><a {bk()} href="{wa(B1_MSG)}" target="_blank" rel="noopener"><span>{CFG['phone']} · tap to chat</span></a></div></div>
    <div>{I("phone")}<div><strong>Call Branch 1</strong><a href="tel:+{CFG['phone_intl']}"><span>{CFG['phone']}</span></a><a href="tel:+{CFG['branch1_phone_intl']}"><span>{CFG['branch1_phone']}</span></a></div></div>
    <div>{I("pin")}<div><strong>Branch 1 address</strong><span>{e(CFG['address'])}, {e(CFG['city'])}, {e(CFG['country'])}</span></div></div>
    <div>{I("clock")}<div><strong>Opening hours</strong><span class="hours-table">{hrs}</span><span class="hours__status hours__status--inline mt-6" data-hours-status><i></i><b>Checking hours…</b></span></div></div>
   </div>
-  <div class="cta-inline"><a class="btn btn--ghost" href="{CFG['branch1_maps']}" target="_blank" rel="noopener">{I("pin")} Get directions to Branch 1</a><a class="btn btn--wa" href="{wa("Hello Al Rahal Branch 1, I would like to book a service.")}" target="_blank" rel="noopener">{I("wa")} Chat on WhatsApp</a></div>
+  <div class="cta-inline"><a class="btn btn--ghost" href="{CFG['branch1_maps']}" target="_blank" rel="noopener">{I("pin")} Get directions to Branch 1</a><a {bk()} class="btn btn--wa" href="{wa(B1_MSG)}" target="_blank" rel="noopener">{I("wa")} Chat on WhatsApp</a></div>
  </div>
  <div class="map reveal"><iframe src="https://www.google.com/maps?q={CFG['branch1_lat']},{CFG['branch1_lng']}&z=17&output=embed" title="Map to Al Rahal Auto Maintenance – Branch 1, Sharjah" loading="lazy" allowfullscreen></iframe></div>
 </div></section>
-<nav class="br-sticky" aria-label="Contact Branch 1"><a class="br-sticky__call" href="tel:+{CFG['phone_intl']}">{I("phone")} Call</a><a class="br-sticky__wa" href="{wa(question)}" target="_blank" rel="noopener">{I("wa")} WhatsApp</a></nav>'''
+<nav class="br-sticky" aria-label="Contact Branch 1"><a class="br-sticky__call" href="tel:+{CFG['phone_intl']}">{I("phone")} Call</a><a class="br-sticky__wa" {bk()} href="{wa(B1_MSG)}" target="_blank" rel="noopener">{I("wa")} WhatsApp</a></nav>'''
     lb = local_business_schema()
     knows = sorted({b for _,_,_,_,bs,_,_ in BRANCH_MAKES for b in bs} | {m for _,m in BRANCH_MODELS})
     branch_schema = {"@context":"https://schema.org","@type":"AutoRepair","@id":CFG['url']+BRANCH_URL+"#branch","name":BRANCH_NAME,
       "alternateName":["Al Rahal Branch 1","Al Rahal Auto Maintenance Branch 1 Sharjah"],
       "description":"Al Rahal Auto Maintenance Branch 1 in Sharjah services and repairs German, European, American and luxury cars, including Mercedes-Benz, AMG, BMW, MINI, Audi, Porsche, Volkswagen, Chevrolet, GMC, Cadillac, Ford, Jeep, Dodge, Ram, Bentley, Rolls-Royce and Maserati.",
       "url":CFG['url']+BRANCH_URL,"telephone":"+"+CFG['phone_intl'],"email":CFG['email'],"priceRange":"$$","image":CFG['url']+BRANCH_HERO_FRONT,
-      "address":lb.get("address"),"geo":{"@type":"GeoCoordinates","latitude":CFG['branch1_lat'],"longitude":CFG['branch1_lng']},"hasMap":CFG['branch1_maps'],"openingHoursSpecification":lb.get("openingHoursSpecification"),
+      "address":lb.get("address"),"geo":{"@type":"GeoCoordinates","latitude":CFG['branch1_lat'],"longitude":CFG['branch1_lng']},"hasMap":CFG['branch1_maps'],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday"],"opens":"08:00","closes":"22:00"}],
       "parentOrganization":{"@id":CFG['url']+"/#business"},"areaServed":[{"@type":"City","name":c} for c in ["Sharjah","Dubai","Ajman"]],
       "contactPoint":[{"@type":"ContactPoint","contactType":"customer service","telephone":"+"+CFG['phone_intl'],"url":f"https://wa.me/{CFG['phone_intl']}","areaServed":"AE","availableLanguage":["English","Arabic"]},{"@type":"ContactPoint","contactType":"customer service","telephone":"+"+CFG['branch1_phone_intl'],"areaServed":"AE","availableLanguage":["English","Arabic"]}],
       "knowsAbout":knows,
@@ -1427,9 +1451,11 @@ def _build_branch_page():
     page("branch-1/", "Mercedes, BMW, Porsche & American Car Garage | Al Rahal Sharjah",
          "Al Rahal Branch 1, Sharjah: Mercedes-Benz, BMW, Audi, Porsche, VW, Tahoe, Yukon and Escalade specialists. Dealer-level diagnostics, fixed price on WhatsApp.",
          body, BRANCH_URL, schema=[branch_schema, faq_schema], image=BRANCH_HERO_FRONT.lstrip("/"),
-         html_attrs=b1_html_attrs(), head_extra=b1_head_extra() + guide_assets() + hero_assets() + branch_languages(),
+         html_attrs=b1_html_attrs() + ' data-closes="22"', head_extra=b1_head_extra() + guide_assets() + hero_assets() + branch_languages(),
          breadcrumbs=[("Home","/"),("Branch 1",BRANCH_URL)])
-    build_arabic_branch(branch_schema, ar.localize(photos))
+    # The Arabic page keeps its booking form and its published hours.
+    PAGE_CTX.update({k: PAGE_CTX_DEFAULT[k] for k in ("direct","hours_lines","slots_open","ready_note")})
+    build_arabic_branch({**branch_schema, "openingHoursSpecification": lb["openingHoursSpecification"]}, ar.localize(photos))
 
 
 # ------------------------------------------------------------------ RUN

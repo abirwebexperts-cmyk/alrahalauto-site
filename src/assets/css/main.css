@@ -689,6 +689,8 @@
   .br-location{border-block-start:1px solid var(--line)}
   .br-location .lede{margin-block-start:.6rem}
   .br-location .contact-info a{display:block;inline-size:fit-content}
+  .book .br-book-time{margin:0;padding:0 .6rem;min-block-size:44px;align-self:center;color:var(--ivory);font-size:var(--fs-0,1rem);text-decoration:underline;text-decoration-color:var(--bronze-2);text-underline-offset:.35em}
+  .book .br-book-time:hover{color:var(--bronze-2)}
   .br-callout{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem;padding:1.3rem 1.6rem;border:1px solid var(--line);border-inline-start:3px solid var(--bronze);border-radius:var(--radius-lg);background:var(--white)}
   .br-callout p{max-inline-size:62ch}
   .br-callout strong{display:block;font-family:var(--font-display);font-weight:500;font-size:var(--fs-1);margin-block-end:.2rem}
