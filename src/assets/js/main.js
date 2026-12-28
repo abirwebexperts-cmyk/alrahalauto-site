@@ -69,7 +69,7 @@
   });
 
   /* Live opening-hours status (Asia/Dubai). Sat–Thu 08:00–13:00 & 16:00–21:00, Friday closed.
-     <html data-closes="22"> (both Branch 1 pages) means open straight through from 08:00 to that hour. */
+     <html data-closes="22"> (Branch 1 and its brand pages) means open straight through from 08:00 to that hour. */
   const statusEls = document.querySelectorAll('[data-hours-status]');
   if (statusEls.length) {
     const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false });

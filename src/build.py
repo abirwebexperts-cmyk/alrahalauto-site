@@ -23,7 +23,7 @@ CFG = dict(
   branch1_phone="058 567 8189", branch1_phone_intl="971585678189",   # extra Branch 1 call number (calls only), /branch-1/ only
   branch1_maps="https://maps.app.goo.gl/2X51AWYxVmTZyNy7A",            # Branch 1 Google Maps pin
   branch1_lat="25.3285125", branch1_lng="55.4234219",
-  branch1_hours_lines=[("Saturday – Thursday","8:00 AM – 10:00 PM"),("Friday","Closed")],   # both Branch 1 pages, no midday break
+  branch1_hours_lines=[("Saturday – Thursday","8:00 AM – 10:00 PM"),("Friday","Closed")],   # Branch 1 pages, no midday break
   city="Sharjah", country="United Arab Emirates",
   address="Jabel Tarek Street, opposite Sharjah Cricket Stadium",
   reviews="https://www.google.com/maps/place/Al+Rahal+Auto+Maintenance/@25.3288278,55.4237455,17z/data=!4m8!3m7!1s0x3e5f59486cd4378f:0x4eafc3d098e45e00!8m2!3d25.3288278!4d55.4237455!9m1!1b1!16s%2Fg%2F11h16r78r",
@@ -58,12 +58,17 @@ def wa(msg):
     from urllib.parse import quote
     return f"https://wa.me/{PAGE_CTX['wa_id']}?text={quote(msg)}"
 
-# Booking buttons open the 3-step form (data-bk-open). While PAGE_CTX['direct'] is on (/branch-1/ and /branch-1/ar/)
-# the same buttons are plain WhatsApp links instead. service-guide.js / branch-ar.js fill {make} in data-wa-make once a make is chosen.
+# Booking buttons open the 3-step form (data-bk-open). While PAGE_CTX['direct'] is on (both Branch 1 pages and the
+# Branch 1 brand pages) the same buttons are plain WhatsApp links instead. service-guide.js / branch-ar.js fill {make} in data-wa-make once a make is chosen.
 B1_MSG = "Hello Al Rahal Branch 1, I would like to book a service. My car is: "
 B1_MSG_MAKE = "Hello Al Rahal Branch 1, I would like to book a service for my {make}. Model and year: "
-def bk(): return f'data-wa-make="{e(PAGE_CTX["b1_msg_make"])}"' if PAGE_CTX['direct'] else "data-bk-open"
+B1_CTX = dict(direct=True, b1_msg=B1_MSG, b1_msg_make=B1_MSG_MAKE, hours_lines=CFG['branch1_hours_lines'], slots_open=[("8:00 AM","10:00 PM")],
+              ready_note="Tell us your car and we reply on WhatsApp.", visit_title="Visit Branch 1", visit_name="Al Rahal Auto Maintenance – Branch 1")
+B1_HTML = ' data-closes="22"'   # live opening status: open straight through until 10 PM
+def bk(): return f'data-wa-make="{e(PAGE_CTX["b1_msg_make"])}"' if PAGE_CTX['b1_msg_make'] else "" if PAGE_CTX['direct'] else "data-bk-open"
 def bk_wa(msg): return wa(PAGE_CTX['b1_msg'] if PAGE_CTX['direct'] else msg)
+
+def book_time_link(): return f'<a class="card__link br-book-time" data-bk-open href="#book">Book a time {I("arrow")}</a>'
 
 def slot_times():
     """Hourly booking slots inside the opening hours of the current page."""
@@ -385,7 +390,7 @@ def crumbs(items):
 
 def page_hero(title, lede, bcs, bg):
     return f'''<section class="page-hero"><div class="page-hero__bg">{img(bg, "", loading="eager")}</div><div class="wrap">{crumbs(bcs)}<h1>{title}</h1><p class="lede">{lede}</p>
-    <div class="cta-inline"><a data-bk-open class="btn btn--wa btn--lg" href="{wa(f"Hello Al Rahal, I would like to enquire about {re.sub('<[^>]+>','',title)}.")}" target="_blank" rel="noopener">{I("wa")} Book on WhatsApp</a><a class="btn btn--ghost" href="tel:+{CFG['phone_intl']}">{I("phone")} {CFG['phone']}</a></div></div></section>'''
+    <div class="cta-inline"><a {bk()} class="btn btn--wa btn--lg" href="{bk_wa(f"Hello Al Rahal, I would like to enquire about {re.sub('<[^>]+>','',title)}.")}" target="_blank" rel="noopener">{I("wa")} Book on WhatsApp</a><a class="btn btn--ghost" href="tel:+{CFG['phone_intl']}">{I("phone")} {CFG['phone']}</a></div></div></section>'''
 
 def ask_link(message, label="Ask on WhatsApp", classes="btn btn--wa", make_message=""):
     """Direct questions use a normal WhatsApp link. Book buttons retain the dialog."""
@@ -781,7 +786,7 @@ def branch_brand(b):
     choices = ""
     if len(makes) > 1:
         choices = '<div class="tags">' + "".join(
-            f'<a data-bk-open data-bk-vehicle="{e(make)}" href="{wa(f"Hello Al Rahal Branch 1, I would like to book my {make}.")}" target="_blank" rel="noopener">Book {e(make)}</a>'
+            f'<a href="{wa(B1_MSG_MAKE.replace("{make}", make))}" target="_blank" rel="noopener">Book {e(make)}</a>'
             for make in makes
         ) + '</div>'
     links = []
@@ -797,10 +802,14 @@ def branch_brand(b):
  <div class="section-head"><h2>Services for {e(name)}</h2>
  <p class="lede">Choose a topic to ask the workshop on WhatsApp. Include the model, year and what you noticed.</p>{choices}</div>
  <div class="service-row">{"".join(links)}</div>
-</div></section>""" + book_band(f"Book your {e(name)} on WhatsApp", question=question)
+</div></section>""" + book_band(f"Book your {e(name)} on WhatsApp", question=question, extra=book_time_link())
 
 def build_brands():
     for b in BRANDS:
+        PAGE_CTX.clear(); PAGE_CTX.update(PAGE_CTX_DEFAULT)
+        if not b["primary"]:   # serviced at Branch 1: direct WhatsApp naming the make, Branch 1 hours and address
+            msg = B1_MSG_MAKE.replace("{make}", b["name"]) if b["slug"] != "bentley-rolls-royce" else "Hello Al Rahal Branch 1, I would like to book a service. My Bentley or Rolls-Royce model and year: "
+            PAGE_CTX.update(B1_CTX, b1_msg=msg, b1_msg_make="", directions=BRANCH_URL+"#location")
         body = page_hero(f"{e(b['name'])} <br>specialist service & repair in {e(CFG['city'])}", e(b['intro']), [("Home","/"),(("Brands","/services/") if b['primary'] else ("Branch 1","/branch-1/")),(b['name'], f"/brands/{b['slug']}/")], f"assets/img/brands/{b['slug']}.jpg")
         if b["primary"]:
             models = "".join(f'<a class="model" href="/models/{m["slug"]}/">{img(f"assets/img/models/{m["slug"]}.jpg", m["name"])}<h3>{e(m["name"])}</h3><span>{e(m["short"])}</span><em>Known issues & services</em></a>' for m in MODELS if m['slug'] in b['models'])
@@ -809,7 +818,8 @@ def build_brands():
             body += extra + f'<section class="section"><div class="wrap cq"><div class="section-head"><h2>Services for {e(b["name"])}</h2></div><div class="service-row">{svcs}</div></div></section>' + book_band(f"Book your {e(b['name'])} on WhatsApp")
         else:
             body += branch_brand(b)
-        page(f"brands/{b['slug']}/", f"{b['name']} Specialist Garage Sharjah & Dubai | {CFG['short']}", f"{b['name']} servicing, diagnostics and repair in {CFG['city']} with genuine parts and dealer-level equipment. Fixed prices on WhatsApp {CFG['phone']}.", body, f"/brands/{b['slug']}/", image=f"assets/img/brands/{b['slug']}.jpg", breadcrumbs=[("Home","/"),(b['name'], f"/brands/{b['slug']}/")])
+        page(f"brands/{b['slug']}/", f"{b['name']} Specialist Garage Sharjah & Dubai | {CFG['short']}", f"{b['name']} servicing, diagnostics and repair in {CFG['city']} with genuine parts and dealer-level equipment. Fixed prices on WhatsApp {CFG['phone']}.", body, f"/brands/{b['slug']}/", html_attrs="" if b["primary"] else B1_HTML, image=f"assets/img/brands/{b['slug']}.jpg", breadcrumbs=[("Home","/"),(b['name'], f"/brands/{b['slug']}/")])
+    PAGE_CTX.clear(); PAGE_CTX.update(PAGE_CTX_DEFAULT)
 
 def build_blog():
     cards = "".join(post_card(p) for p in sorted(POSTS, key=lambda p: p['date'], reverse=True))
@@ -1314,24 +1324,21 @@ def build_arabic_branch(branch_schema, photos):
     schema["inLanguage"]="ar-AE"
     page(BRANCH_AR.lstrip("/"), "ورشة سيارات ألمانية وأوروبية وأمريكية في الشارقة | الرحال", desc,
          body, BRANCH_URL, schema=[entity, schema], image=BRANCH_HERO_FRONT.lstrip("/"),
-         lang="ar", html_attrs=' data-closes="22"', head_extra=branch_languages()+guide_assets(False)+hero_assets()+f'<script defer src="/assets/js/branch-ar.js?v={ASSET_VER}"></script>',
+         lang="ar", html_attrs=B1_HTML, head_extra=branch_languages()+guide_assets(False)+hero_assets()+f'<script defer src="/assets/js/branch-ar.js?v={ASSET_VER}"></script>',
          breadcrumbs=[("الرئيسية","/"),("الفرع الأول",BRANCH_AR)])
 
 
 def build_branch():
-    PAGE_CTX.update(visit_title="Visit Branch 1", visit_name="Al Rahal Auto Maintenance – Branch 1", directions=CFG['branch1_maps'])
+    # Every WhatsApp button is a direct chat link and the hours have no midday break.
+    PAGE_CTX.update(B1_CTX, directions=CFG['branch1_maps'])
     try:
         _build_branch_page()
     finally:
         PAGE_CTX.clear(); PAGE_CTX.update(PAGE_CTX_DEFAULT)
 
 def _build_branch_page():
-    # Both Branch 1 pages: every WhatsApp button is a direct chat link and the hours have no midday break.
-    PAGE_CTX.update(direct=True, b1_msg=B1_MSG, b1_msg_make=B1_MSG_MAKE, hours_lines=CFG['branch1_hours_lines'], slots_open=[("8:00 AM","10:00 PM")],
-                    ready_note="Tell us your car and we reply on WhatsApp.")
     question = "Hello Al Rahal Branch 1, I have a question. My car is: "
     make_question = "Hello Al Rahal Branch 1, I have a question about my {make}. Model and year: "
-    book_time = f'<a class="card__link br-book-time" data-bk-open href="#book">Book a time {I("arrow")}</a>'
     marq = hero_marquee(["Mercedes-Benz","BMW","Audi","Porsche","Volkswagen","Chevrolet Tahoe","GMC Yukon","Cadillac Escalade","Ford","Jeep","Bentley","Rolls-Royce","Maserati","MINI"], "brands")
     def pill(car, tail):
         return f'<a href="{wa(f"Hello Al Rahal Branch 1, I would like to book a service for my {car}. {tail}: ")}" target="_blank" rel="noopener">{e(car)}</a>'
@@ -1397,7 +1404,7 @@ def _build_branch_page():
  <div class="features reveal">{svcs}</div>
 </div></section>
 
-{book_band("Book your car in at Branch 1", "Send the make, model and year with the issue. An expert replies within minutes with a clear price and the next available slot.", question=question, make_question=make_question, extra=book_time)}
+{book_band("Book your car in at Branch 1", "Send the make, model and year with the issue. An expert replies within minutes with a clear price and the next available slot.", question=question, make_question=make_question, extra=book_time_link())}
 
 <section class="section"><div class="wrap">
  <div class="section-head reveal"><p class="kicker">Known faults, by make</p><h2>The problems these cars are known for, fixed properly.</h2><p class="lede">Most premium cars have a few well-known weak points. We diagnose them before quoting, so you pay for the actual fault and not a guess.</p></div>
@@ -1451,7 +1458,7 @@ def _build_branch_page():
     page("branch-1/", "Mercedes, BMW, Porsche & American Car Garage | Al Rahal Sharjah",
          "Al Rahal Branch 1, Sharjah: Mercedes-Benz, BMW, Audi, Porsche, VW, Tahoe, Yukon and Escalade specialists. Dealer-level diagnostics, fixed price on WhatsApp.",
          body, BRANCH_URL, schema=[branch_schema, faq_schema], image=BRANCH_HERO_FRONT.lstrip("/"),
-         html_attrs=b1_html_attrs() + ' data-closes="22"', head_extra=b1_head_extra() + guide_assets() + hero_assets() + branch_languages(),
+         html_attrs=b1_html_attrs() + B1_HTML, head_extra=b1_head_extra() + guide_assets() + hero_assets() + branch_languages(),
          breadcrumbs=[("Home","/"),("Branch 1",BRANCH_URL)])
     build_arabic_branch(branch_schema, ar.localize(photos))
 
