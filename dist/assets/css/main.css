@@ -327,11 +327,13 @@
   .service-row{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:clip}
   @container (min-width:700px){.service-row{grid-template-columns:1fr 1fr}}
   @container (min-width:1000px){.service-row{grid-template-columns:1fr 1fr 1fr}}
-  .service-row>a{display:flex;gap:1rem;align-items:center;padding:1.1rem 1.25rem;background:var(--white);transition:background .25s}
+  .service-row>:is(a,div){display:flex;gap:1rem;align-items:center;padding:1.1rem 1.25rem;background:var(--white);transition:background .25s}
   .service-row>a:hover{background:var(--bone)}
   .service-row svg{inline-size:1.6rem;block-size:1.6rem;color:var(--bronze);flex:none}
   .service-row strong{display:block;font-weight:700;font-size:var(--fs--1)}
   .service-row span{font-size:.8rem;color:var(--muted)}
+  .service-row>div a{display:inline-block;padding:.5rem .15rem;margin:-.5rem -.15rem;color:var(--green-2);font-weight:700;text-decoration:underline;text-decoration-color:var(--bronze);text-underline-offset:.25em}
+  .service-row>div a:hover{color:var(--bronze)}
   .cq{container-type:inline-size}
 
   /* Book Now band */

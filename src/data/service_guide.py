@@ -67,3 +67,10 @@ BRANCH_GUIDE = {
     "Jaguar": ("InControl screen issue", "Suspension noise"),
     "Maserati": ("Service due", "Electrical fault"),
 }
+
+# /brands/land-rover/ only: these two services are written for Range Rover, so their cards get Land Rover copy
+# and link to the Defender and Discovery pages. Discovery Sport has no service pages, so it is named without a link.
+LAND_ROVER_CARDS = {
+    "range-rover-engine-repair": ("Land Rover Engine Repair", "TD5, TDV6, SDV6 and Ingenium engines", "engine repair"),
+    "range-rover-gearbox-repair": ("Land Rover Gearbox Repair", "ZF automatic faults, fluid service, rebuilds", "gearbox repair"),
+}

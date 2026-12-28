@@ -8,7 +8,7 @@ import os, re, shutil, html, json, datetime
 from data import arabic as ar
 from data.sharjah import VISITS
 from data.services import SERVICES
-from data.service_guide import MAIN_GUIDE, BRANCH_GUIDE
+from data.service_guide import MAIN_GUIDE, BRANCH_GUIDE, LAND_ROVER_CARDS
 from data.enquiries import ARTICLE_SERVICES, BRAND_TOPICS
 from data.content import MODELS, BRANDS, POSTS, TESTIMONIALS, GENERAL_FAQ, GALLERY
 from data.areas import AREAS, AREA_SERVICES
@@ -802,6 +802,14 @@ def branch_brand(b):
  <div class="service-row">{"".join(links)}</div>
 </div></section>""" + book_band(f"Book your {e(name)} on WhatsApp", question=question, extra=book_time_link())
 
+def brand_service_card(b, s):
+    """Service card on a brand page. On Land Rover, engine and gearbox link to the model pages instead."""
+    if b["slug"] == "land-rover" and s["slug"] in LAND_ROVER_CARDS:
+        title, note, label = LAND_ROVER_CARDS[s["slug"]]
+        defender, discovery = (f'<a href="/services/{s["slug"]}/land-rover-{m.lower()}/" aria-label="{m} {label}">{m}</a>' for m in ("Defender", "Discovery"))
+        return f'<div>{I(s["icon"])}<div><strong>{e(title)}</strong><span>{e(note)}<br>{defender}, {discovery} and Discovery Sport</span></div></div>'
+    return f'<a href="/services/{s["slug"]}/">{I(s["icon"])}<div><strong>{e(s["name"])}</strong><span>{e(s["short"][:60])}…</span></div></a>'
+
 def build_brands():
     for b in BRANDS:
         PAGE_CTX.clear(); PAGE_CTX.update(PAGE_CTX_DEFAULT)
@@ -811,7 +819,7 @@ def build_brands():
         body = page_hero(f"{e(b['name'])} <br>specialist service & repair in {e(CFG['city'])}", e(b['intro']), [("Home","/"),(("Brands","/services/") if b['primary'] else ("Branch 1","/branch-1/")),(b['name'], f"/brands/{b['slug']}/")], f"assets/img/brands/{b['slug']}.jpg")
         if b["primary"]:
             models = "".join(f'<a class="model" href="/models/{m["slug"]}/">{img(f"assets/img/models/{m["slug"]}.jpg", m["name"])}<h3>{e(m["name"])}</h3><span>{e(m["short"])}</span><em>Known issues & services</em></a>' for m in MODELS if m['slug'] in b['models'])
-            svcs = "".join(f'<a href="/services/{s["slug"]}/">{I(s["icon"])}<div><strong>{e(s["name"])}</strong><span>{e(s["short"][:60])}…</span></div></a>' for s in SERVICES)
+            svcs = "".join(brand_service_card(b, s) for s in SERVICES)
             extra = f'<section class="section section--dark"><div class="wrap"><div class="section-head"><h2>{e(b["name"])} models we specialise in</h2></div><div class="models">{models}</div></div></section>' if models else ""
             body += extra + f'<section class="section"><div class="wrap cq"><div class="section-head"><h2>Services for {e(b["name"])}</h2></div><div class="service-row">{svcs}</div></div></section>' + book_band(f"Book your {e(b['name'])} on WhatsApp")
         else:
