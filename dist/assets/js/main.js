@@ -68,7 +68,7 @@
     });
   });
 
-  /* Live opening-hours status (Asia/Dubai). Sat–Thu 08:00–22:00, Friday closed */
+  /* Live opening-hours status (Asia/Dubai). Sat–Thu 08:00–21:00, Friday closed */
   const statusEls = document.querySelectorAll('[data-hours-status]');
   if (statusEls.length) {
     const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false });
@@ -78,7 +78,7 @@
       let state, text;
       if (day === 'Fri') { state = 'closed'; text = 'Closed today · Opens Saturday 8:00 AM'; }
       else if (mins < 480) { state = 'closed'; text = 'Closed · Opens today 8:00 AM'; }
-      else if (mins < 1320) { state = 'open'; text = 'Open now · Until 10:00 PM'; }
+      else if (mins < 1260) { state = 'open'; text = 'Open now · Until 9:00 PM'; }
       else { state = 'closed'; text = day === 'Thu' ? 'Closed · Opens Saturday 8:00 AM' : 'Closed · Opens tomorrow 8:00 AM'; }
       statusEls.forEach(el => { el.dataset.state = state; el.querySelector('b').textContent = text; });
     };

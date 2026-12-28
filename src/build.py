@@ -31,8 +31,8 @@ CFG = dict(
   lat="25.3308", lng="55.4197",
   # Opening hours for both workshops. If these change, also update the live status in main.js, the Arabic labels
   # in data/arabic.py and the hours in data/content.py.
-  hours="8:00 AM – 10:00 PM", opens=8, closes=22,
-  hours_lines=[("Saturday – Thursday","8:00 AM – 10:00 PM"),("Friday","Closed")],
+  hours="8:00 AM – 9:00 PM", opens=8, closes=21,
+  hours_lines=[("Saturday – Thursday","8:00 AM – 9:00 PM"),("Friday","Closed")],
   experience="25+", ga_id="AW-18439899260",      # Google Ads / gtag.js tag ID, blank = off
   ga4_id="G-77CJKRX9JP",                          # Google Analytics 4 measurement ID (shares the same gtag.js), blank = off
   ads_call_conversion="AW-18439899260/2b7pCJ7skrEdEPyQ6thE",  # Click-to-call conversion send_to, blank = off
@@ -877,7 +877,7 @@ def build_about():
  <div class="stat"><strong>{CFG['experience']}</strong><span>Years of Land Rover experience</span></div>
  <div class="stat"><strong>Dealer-level</strong><span>Diagnostics, alignment & ADAS calibration</span></div>
  <div class="stat"><strong>Genuine</strong><span>Parts with written warranty</span></div>
- <div class="stat"><strong>Sat – Thu</strong><span>8 AM – 10 PM</span></div>
+ <div class="stat"><strong>Sat – Thu</strong><span>8 AM – 9 PM</span></div>
 </div></div></section>
 <section class="section"><div class="wrap split split--rev">
  <div class="prose"><p class="kicker">What we stand for</p><h2>The dealer's tools. A specialist's attention. Fair prices.</h2>
@@ -947,7 +947,7 @@ def build_areas():
  <article class="prose">
   {arrival}<h2>Range Rover servicing for {e(a['name'])} owners</h2><p>{e(a['local'])}</p>
   <p>{dist} {collect} Every job starts with a proper diagnosis and a fixed price on WhatsApp, uses genuine or OE-equivalent parts, and carries a written warranty.</p>
-  <h2>Why {e(a['name'])} owners choose Al Rahal</h2>{checks(["Dealer-level Land Rover diagnostics (Pathfinder & SDD)","Engines, gearboxes and air suspension rebuilt in-house","Fixed price and photos of every stage on WhatsApp","Genuine parts with a written warranty","More than 25 years of Land Rover experience","Saturday to Thursday, 8 AM – 10 PM"])}
+  <h2>Why {e(a['name'])} owners choose Al Rahal</h2>{checks(["Dealer-level Land Rover diagnostics (Pathfinder & SDD)","Engines, gearboxes and air suspension rebuilt in-house","Fixed price and photos of every stage on WhatsApp","Genuine parts with a written warranty","More than 25 years of Land Rover experience","Saturday to Thursday, 8 AM – 9 PM"])}
   {faq_html}
   <div class="cta-inline"><a data-bk-open class="btn btn--wa btn--lg" href="{wa(f"Hello Al Rahal, I am in {a['name']} and would like to book a service.")}" target="_blank" rel="noopener">{I("wa")} Book from {e(a['name'])}</a></div>
   <h2>All services</h2><div class="tags">{allsvc}</div>
@@ -1047,7 +1047,7 @@ def build_llms_txt():
     L.append(f"- Address: {CFG['address']}, {CFG['city']}, {CFG['country']}")
     L.append(f"- WhatsApp / mobile: {CFG['phone']} (+{CFG['phone_intl']})")
     L.append(f"- Email: {CFG['email']}")
-    L.append("- Hours: Saturday to Thursday, 8:00 AM to 10:00 PM. Closed Friday.")
+    L.append("- Hours: Saturday to Thursday, 8:00 AM to 9:00 PM. Closed Friday.")
     L.append("- Speciality: Range Rover (Vogue), Range Rover Sport, Range Rover Velar, Range Rover Evoque, Land Rover Defender, Land Rover Discovery")
     L.append("- Branch 1 (same address): German, European, American and luxury cars (Mercedes-Benz, BMW, Audi, Porsche, Volkswagen, Chevrolet, GMC, Cadillac, Ford, Jeep, Bentley, Rolls-Royce and more)")
     L.append(f"- Branch 1 calls: {CFG['phone']} (also WhatsApp) and {CFG['branch1_phone']} · Map: {CFG['branch1_maps']}")
@@ -1229,7 +1229,7 @@ BRANCH_COMPARE = [
  ("Recalls & warranty claims","Yes","Done by the dealer; we tell you if one applies"),
 ]
 BRANCH_FAQS = [
- ("Where is Al Rahal Branch 1?", "Branch 1 is at the same address as Al Rahal Auto Maintenance: Jabel Tarek Street, directly opposite Sharjah Cricket Stadium, Sharjah. Open Saturday to Thursday, 8:00 AM to 10:00 PM. Closed Friday."),
+ ("Where is Al Rahal Branch 1?", "Branch 1 is at the same address as Al Rahal Auto Maintenance: Jabel Tarek Street, directly opposite Sharjah Cricket Stadium, Sharjah. Open Saturday to Thursday, 8:00 AM to 9:00 PM. Closed Friday."),
  ("Which cars does Branch 1 service?", "German, European, American and luxury cars: Mercedes-Benz and AMG, BMW and MINI, Audi, Porsche, Volkswagen, Chevrolet, GMC, Cadillac, Ford, Jeep, Dodge, Ram, Lincoln, Bentley, Rolls-Royce, Aston Martin, Maserati, Jaguar and Volvo."),
  ("Is there a Mercedes-Benz and BMW specialist in Sharjah?", "Yes. Branch 1 services and repairs Mercedes-Benz, AMG, BMW and MINI with manufacturer-level diagnostics, including Airmatic air suspension, 7G and 9G-Tronic gearboxes, oil leaks, cooling and electrical faults."),
  ("Do you service Porsche Cayenne, Macan and Panamera?", "Yes. We handle Porsche servicing, PDK gearbox servicing, coolant pipe repairs on V8 Cayennes, air suspension and diagnostics."),
@@ -1320,7 +1320,7 @@ def build_arabic_branch(branch_schema, photos):
  <div><p class="kicker">كيف تصل إلينا؟</p><h2>ابحث عن اللوحة الصفراء للفرع الأول</h2>
  <p class="lede">شارع جبل طارق، مقابل استاد الشارقة للكريكيت. مدخل الفرع الأول يختلف عن مدخل ورشة رنج روفر ولاند روفر.</p>
  <div class="contact-info mt-6">
- <div>{I("clock")}<div><strong>السبت إلى الخميس</strong><span>من ٨ صباحاً إلى ١٠ مساءً. الجمعة مغلق.</span></div></div>
+ <div>{I("clock")}<div><strong>السبت إلى الخميس</strong><span>من ٨ صباحاً إلى ٩ مساءً. الجمعة مغلق.</span></div></div>
  <div>{I("phone")}<div><strong>اتصل بالفرع</strong><a href="{call}">{phone}</a></div></div>
  </div>
  <div class="cta-inline"><a class="btn btn--dark" href="{BRANCH_URL}#location">{I("pin")} خريطة الفرع وأرقام الاتصال</a>{booking()}<a class="card__link br-book-time" data-bk-open href="#location">اختر وقت الزيارة {I("arrow")}</a></div></div>

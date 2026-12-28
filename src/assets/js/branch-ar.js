@@ -30,7 +30,7 @@
 
   // Localise generated interface text only. Leave submitted values and typed text intact.
   const labels = {
-    'Open now · Until 10:00 PM':'مفتوح حتى الساعة ١٠ مساءً',
+    'Open now · Until 9:00 PM':'مفتوح حتى الساعة ٩ مساءً',
     'Closed · Opens today 8:00 AM':'مغلق حتى الساعة ٨ صباحاً',
     'Closed · Opens tomorrow 8:00 AM':'مغلق حتى الغد الساعة ٨ صباحاً',
     'Closed · Opens Saturday 8:00 AM':'مغلق حتى السبت الساعة ٨ صباحاً',
