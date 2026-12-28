@@ -72,8 +72,8 @@ def bk_wa(msg): return wa(PAGE_CTX['b1_msg'] if PAGE_CTX['direct'] else msg)
 def book_time_link(): return f'<a class="card__link br-book-time" data-bk-open href="#book">Book a time {I("arrow")}</a>'
 
 def slot_times():
-    """Hourly booking slots inside the opening hours."""
-    return [f"{(h-1)%12+1}:00 {'AM' if h<12 else 'PM'}" for h in range(CFG['opens'], CFG['closes'])]
+    """Hourly booking slots from opening to closing time, both included."""
+    return [f"{(h-1)%12+1}:00 {'AM' if h<12 else 'PM'}" for h in range(CFG['opens'], CFG['closes']+1)]
 
 # ------------------------------------------------------------------ ICONS (inline SVG, stroke-based, 24px grid)
 def I(name, cls=""):
